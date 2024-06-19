@@ -1,0 +1,40 @@
+package main
+import (
+    "fmt"
+    "github.com/gin-gonic/gin"
+	"math/rand"
+	"time"
+)
+func main() {
+    fmt.Println("Hello world") //change this string value to test auto reload
+    r := gin.Default()
+
+	r.GET("/cpu", func(c *gin.Context) {
+		// Run CPU intensive calculations for the specified duration
+		end := time.Now().Add(5 * time.Second)
+		for time.Now().Before(end) {
+			for i := 0; i < 100000; i++ {
+				_ = rand.Float64() * rand.Float64()
+			}
+		}
+		c.JSON(200, gin.H{
+			"message": "cpu load was generated",
+		})
+	})
+
+	r.GET("/memory", func(c *gin.Context) {
+		// Allocate the specified amount of memory
+		sizeMB := 200
+		data := make([]byte, sizeMB*1024*1024)
+		for i := range data {
+			data[i] = byte(i % 256)
+		}
+		// Keep the allocated memory in use for a certain period
+		time.Sleep(30 * time.Second)
+		c.JSON(200, gin.H{
+			"message": "memory load was generated",
+		})
+	})
+
+	r.Run()
+}
