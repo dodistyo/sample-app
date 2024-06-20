@@ -34,46 +34,9 @@ pipeline {
     stage('Prerun') {
       steps {
         container('jenkins-agent') {
-          // Authenticate with Docker registry (if needed)
           sh 'gcloud auth list'
         }
       }
     }
-
-    // stage('Build Docker Image') {
-    //   steps {
-    //     container('jenkins-agent') {
-    //       // Authenticate with Docker registry (if needed)
-    //       docker.withRegistry('', 'dockerhub-credentials-id') {
-    //           // Build Docker image
-    //           def dockerImage = docker.build(DOCKER_IMAGE)
-    //       }
-    //     }
-    //   }
-    // }
-    
-    // stage('Push to Docker Registry') {
-    //     steps {
-    //         container('jenkins-agent') {
-    //             // Authenticate with Docker registry
-    //             docker.withRegistry('', 'dockerhub-credentials-id') {
-    //                 // Push Docker image to registry
-    //                 dockerImage.push()
-    //             }
-    //         }
-    //     }
-    // }
-    
-    // stage('Deploy to Kubernetes') {
-    //     steps {
-    //         script {
-    //             // Load kubeconfig from credentials
-    //             withCredentials([file(credentialsId: 'kubeconfig-credentials-id', variable: 'KUBECONFIG')]) {
-    //                 // Apply Kubernetes deployment YAML (or use kubectl commands)
-    //                 sh "kubectl --kubeconfig=$KUBECONFIG apply -f deployment.yaml -n $K8S_NAMESPACE"
-    //             }
-    //         }
-    //     }
-    // }
   }
 }
