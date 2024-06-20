@@ -10,7 +10,7 @@ pipeline {
   stages {
     stage('Prerun') {
       steps {
-        container('jenkins-agent') {
+        container('jenkins-standard-agent') {
           sh 'gcloud auth list'
           sh 'pwd'
           sh 'ls'
