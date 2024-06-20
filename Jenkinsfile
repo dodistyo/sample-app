@@ -13,6 +13,8 @@ pipeline {
           sh 'gcloud auth list'
         }
       }
+    }
+    stage('Update GitLab'){
       steps {
         echo 'Notify GitLab'
         updateGitlabCommitStatus name: 'build', state: 'pending'
