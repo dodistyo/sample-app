@@ -17,8 +17,9 @@ pipeline {
       '''
     }
   }
-  environment {
-    GITLAB_CREDENTIALS = credentials('gitlab') // Use the ID of the credentials stored in Jenkins
+  options {
+    gitLabConnection('gitlab')
+    gitlabBuilds(builds: ['build'])
   }
   stages {
     stage('Prerun') {
