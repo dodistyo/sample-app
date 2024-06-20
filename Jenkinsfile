@@ -1,7 +1,6 @@
 pipeline {
   agent {
     kubernetes {
-      label 'k8s-agent'
       yaml '''
         apiVersion: v1
         kind: Pod
@@ -12,6 +11,7 @@ pipeline {
         spec:
           nodeSelector:
             cloud.google.com/gke-nodepool: runner
+          serviceAccountName: jenkins-sa
           tolerations:
           - key: "purpose"
             operator: "Equal"
