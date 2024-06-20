@@ -1,6 +1,7 @@
 pipeline {
   agent {
     kubernetes {
+      label 'k8s-agent'
       yaml '''
         apiVersion: v1
         kind: Pod
@@ -19,6 +20,9 @@ pipeline {
           containers:
           - name: jenkins-agent
             image: asia-southeast2-docker.pkg.dev/medinesia-dev/devops/jenkins-agent:latest
+            command:
+              - cat
+              tty: true
             resources:
               requests:
                 cpu: 250m
