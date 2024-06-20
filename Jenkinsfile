@@ -3,6 +3,7 @@ pipeline {
     kubernetes {
       cloud 'kubernetes'
       namespace 'jenkins'
+      inheritFrom 'jenkins-standard-agent'
       retries 2
     }
   }
@@ -11,6 +12,8 @@ pipeline {
       steps {
         container('jenkins-agent') {
           sh 'gcloud auth list'
+          sh 'pwd'
+          sh 'ls'
         }
       }
     }
