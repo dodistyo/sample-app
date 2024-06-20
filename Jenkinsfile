@@ -22,7 +22,7 @@ pipeline {
             image: asia-southeast2-docker.pkg.dev/medinesia-dev/devops/jenkins-agent:latest
             command:
               - cat
-              tty: true
+            tty: true
             resources:
               requests:
                 cpu: 250m
