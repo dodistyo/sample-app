@@ -17,9 +17,8 @@ pipeline {
       '''
     }
   }
-  options {
-    gitLabConnection('gitlab-ihc')
-    gitlabBuilds(builds: ['build'])
+  environment {
+    GITLAB_CREDENTIALS = credentials('gitlab-access-ihc') // Use the ID of the credentials stored in Jenkins
   }
   stages {
     stage('Prerun') {
