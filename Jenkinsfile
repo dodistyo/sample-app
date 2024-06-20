@@ -17,6 +17,10 @@ pipeline {
       '''
     }
   }
+  options {
+    gitLabConnection('gitlab-ihc')
+    gitlabBuilds(builds: ['build'])
+  }
   stages {
     stage('Prerun') {
       steps {
