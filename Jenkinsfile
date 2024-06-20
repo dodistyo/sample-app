@@ -11,7 +11,7 @@ pipeline {
         spec:
           nodeSelector:
             cloud.google.com/gke-nodepool: runner
-          serviceAccountName: jenkins-sa
+          serviceAccountName: jenkins-agent-sa
           tolerations:
           - key: "purpose"
             operator: "Equal"
