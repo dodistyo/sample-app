@@ -14,6 +14,7 @@ pipeline {
     containers:
     - name: jenkins-standard-agent
       image: asia-southeast2-docker.pkg.dev/medinesia-dev/devops/jenkins-agent:latest
+      imagePullPolicy: Always
       command:
       - cat
       tty: true
