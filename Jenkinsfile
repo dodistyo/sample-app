@@ -39,7 +39,6 @@ pipeline {
     SHORT_COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
   }
   // End of update the values
-
   stages {
     stage('prerun') {
       steps {
