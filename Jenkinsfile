@@ -2,7 +2,7 @@ pipeline {
   agent {
     kubernetes {
       cloud 'kubernetes'\
-      nodeSelector 'cloud.google.com/gke-nodepool=runner'
+      nodeSelector 'purpose=runner'
       serviceAccount 'jenkins-agent-sa'
       yaml '''spec:
     tolerations:
@@ -27,10 +27,10 @@ pipeline {
       resources:
         requests:
           cpu: 100m
-          memory: 8Gi
+          memory: 6Gi
         limits:
           cpu: 300m
-          memory: 10Gi'''
+          memory: 8Gi'''
     }
   }
   options {
