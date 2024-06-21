@@ -34,13 +34,18 @@ pipeline {
   stages {
     stage('Prerun') {
       steps {
-        updateGitlabCommitStatus name: 'prerun', state: 'pending'
         container('jenkins-standard-agent') {
           sh 'gcloud auth list'
           sh 'pwd'
           sh 'ls'
         }
-        updateGitlabCommitStatus name: 'prerun', state: 'success'
+      }
+    }
+    stage('Update GitLab'){
+      steps {
+        echo 'Notify GitLab'
+        updateGitlabCommitStatus name: 'build', state: 'pending'
+        updateGitlabCommitStatus name: 'build', state: 'success'
       }
     }
   }
