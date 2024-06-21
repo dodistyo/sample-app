@@ -70,7 +70,7 @@ pipeline {
               // Setting image tag
                 // Extract branch name
               def version = '${SHORT_COMMIT_HASH}'
-              def branchName = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
+              def branchName = env.BRANCH_NAME
               if (branchName.startsWith('release/')){
                 // Extract version after 'release/' prefix
                 version = branchName =~ /^release\/(.*)$/
@@ -123,7 +123,7 @@ pipeline {
               // Setting image tag
                 // Extract branch name
               def version = '${SHORT_COMMIT_HASH}'
-              def branchName = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
+              def branchName = env.BRANCH_NAME
               if (branchName.startsWith('release/')){
                 // Extract version after 'release/' prefix
                 version = branchName =~ /^release\/(.*)$/
