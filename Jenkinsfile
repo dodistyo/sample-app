@@ -28,7 +28,7 @@ pipeline {
   stages {
     stage('prerun') {
       steps {
-        container('jenkins-standard-agent') {
+        container('jnlp') {
           updateGitlabCommitStatus name: 'prerun', state: 'running'
           script {
             try {
@@ -48,7 +48,7 @@ pipeline {
     }
     stage('build') {
       steps {
-        container('jenkins-standard-agent') {
+        container('jnlp') {
           updateGitlabCommitStatus name: 'build', state: 'running'
           script {
             try {
@@ -83,7 +83,7 @@ pipeline {
     }
     stage('test') {
       steps {
-        container('jenkins-standard-agent') {
+        container('jnlp') {
           updateGitlabCommitStatus name: 'test', state: 'running'
           script {
             try {
@@ -101,7 +101,7 @@ pipeline {
     }
     stage('push') {
       steps {
-        container('jenkins-standard-agent') {
+        container('jnlp') {
           updateGitlabCommitStatus name: 'push', state: 'running'
           script {
             try {
@@ -146,7 +146,7 @@ pipeline {
           }
       }
       steps {
-        container('jenkins-standard-agent') {
+        container('jnlp') {
           updateGitlabCommitStatus name: 'deploy', state: 'running'
           script {
             try {
