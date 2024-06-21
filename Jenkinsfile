@@ -144,8 +144,8 @@ pipeline {
               // End of setting image tag
                 // Build Docker image and tag it
               def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
-              sh "docker push ${dockerTag}"
               sh "gcloud auth configure-docker asia-southeast2-docker.pkg.dev"
+              sh "docker push ${dockerTag}"
               sh 'echo "Pushing..."; sleep 5; echo "Push finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'push', state: 'success'
