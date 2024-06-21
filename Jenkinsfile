@@ -28,24 +28,101 @@ pipeline {
   }
   options {
     gitLabConnection('gitlab-connection-ihc')
-    gitlabBuilds(builds: ['prerun'])
+    gitlabBuilds(builds: ['prerun', 'build', 'test', 'push', 'deploy'])
+  }
+  post {
+    failure {
+      updateGitlabCommitStatus name: 'build', state: 'failed'
+    }
+    success {
+      updateGitlabCommitStatus name: 'build', state: 'success'
+    }
+    aborted {
+      updateGitlabCommitStatus name: 'build', state: 'canceled'
+    }
   }
 
   stages {
-    stage('Prerun') {
+    stage('prerun') {
       steps {
         container('jenkins-standard-agent') {
-          sh 'gcloud auth list'
-          sh 'pwd'
-          sh 'ls'
+          updateGitlabCommitStatus name: 'prerun', state: 'running'
+          script {
+            try {
+              sh 'gcloud auth list'
+              sh 'pwd'
+              sh 'ls'
+              updateGitlabCommitStatus name: 'prerun', state: 'success'
+            } catch (Exception e){
+              updateGitlabCommitStatus name: 'prerun', state: 'failed'
+              throw e
+            }
+          }
         }
       }
     }
-    stage('Update GitLab'){
+    stage('build') {
       steps {
-        echo 'Notify GitLab'
-        updateGitlabCommitStatus name: 'build', state: 'pending'
-        updateGitlabCommitStatus name: 'build', state: 'success'
+        container('jenkins-standard-agent') {
+          updateGitlabCommitStatus name: 'build', state: 'running'
+          script {
+            try {
+              sh 'echo "Building..."; sleep 10; echo "Build finished!"'
+              updateGitlabCommitStatus name: 'build', state: 'success'
+            } catch (Exception e){
+              updateGitlabCommitStatus name: 'build', state: 'failed'
+              throw e
+            }
+          }
+        }
+      }
+    }
+    stage('test') {
+      steps {
+        container('jenkins-standard-agent') {
+          updateGitlabCommitStatus name: 'test', state: 'running'
+          script {
+            try {
+              sh 'echo "Testing..."; sleep 3; echo "Test finished!"'
+              updateGitlabCommitStatus name: 'test', state: 'success'
+            } catch (Exception e){
+              updateGitlabCommitStatus name: 'test', state: 'failed'
+              throw e
+            }
+          }
+        }
+      }
+    }
+    stage('push') {
+      steps {
+        container('jenkins-standard-agent') {
+          updateGitlabCommitStatus name: 'push', state: 'running'
+          script {
+            try {
+              sh 'echo "Pushing..."; sleep 5; echo "Push finished!"'
+              updateGitlabCommitStatus name: 'push', state: 'success'
+            } catch (Exception e){
+              updateGitlabCommitStatus name: 'push', state: 'failed'
+              throw e
+            }
+          }
+        }
+      }
+    }
+    stage('deploy') {
+      steps {
+        container('jenkins-standard-agent') {
+          updateGitlabCommitStatus name: 'deploy', state: 'running'
+          script {
+            try {
+              sh 'echo "Deploying..."; sleep 5; echo "Deploy finished!"'
+              updateGitlabCommitStatus name: 'deploy', state: 'success'
+            } catch (Exception e){
+              updateGitlabCommitStatus name: 'deploy', state: 'failed'
+              throw e
+            }
+          }
+        }
       }
     }
   }
