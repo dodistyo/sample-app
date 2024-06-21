@@ -98,7 +98,7 @@ pipeline {
               // def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
               // def dockerTagLatest = "${DOCKER_REGISTRY}/${IMAGE_NAME}:latest"
               // sh "docker build -t ${dockerTag} ${dockerTagLatest} ."
-              sh 'echo "Building..."; sleep 30; echo "Build finished!"'
+              sh 'echo "Building..."; sleep 15; echo "Build finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'build', state: 'success'
             } catch (Exception e){
@@ -153,7 +153,7 @@ pipeline {
               sh '''
               /kaniko/executor --dockerfile `pwd`/Dockerfile \
                                --context `pwd` \
-                               --destination=${dockerTag}
+                               --destination ${dockerTag}
               '''
               sh 'echo "Pushing..."; sleep 5; echo "Push finished!"'
               // End of custom command
