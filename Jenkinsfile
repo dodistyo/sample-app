@@ -31,6 +31,15 @@ pipeline {
     gitlabBuilds(builds: ['prerun', 'build', 'test', 'push', 'deploy'])
   }
 
+  // Update the values
+  environment {
+      REGISTRY = 'asia-southeast2-docker.pkg.dev/medinesia-dev/devops'
+      IMAGE_NAME = 'sample'
+      SHORT_COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
+      BUILD_NUMBER = env.BUILD_NUMBER
+  }
+  // End of update the values
+
   stages {
     stage('prerun') {
       steps {
@@ -59,6 +68,23 @@ pipeline {
           script {
             try {
               // Custom command here: 
+              // Setting image tag
+                // Extract branch name
+              def version = ${SHORT_COMMIT_HASH}
+              def branchName = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
+              if (branchName.startsWith('release/')){
+                // Extract version after 'release/' prefix
+                def version = branchName =~ /^release\/(.*)$/
+                if (version.size() > 0) {
+                    version = version[0][1]
+                } else {
+                    version = 'unknown'
+                }
+              }
+              // End of setting image tag
+                // Build Docker image and tag it
+              def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
+              sh "docker build -t ${dockerTag} ."
               sh 'echo "Building..."; sleep 120; echo "Build finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'build', state: 'success'
@@ -77,7 +103,7 @@ pipeline {
           script {
             try {
               // Custom command here: 
-              sh 'echo "Testing..."; sleep 3; echo "Test finished!"'
+              sh 'echo "Testing..."; sleep 5; echo "Test finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'test', state: 'success'
             } catch (Exception e){
@@ -95,6 +121,23 @@ pipeline {
           script {
             try {
               // Custom command here: 
+              // Setting image tag
+                // Extract branch name
+              def version = ${SHORT_COMMIT_HASH}
+              def branchName = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
+              if (branchName.startsWith('release/')){
+                // Extract version after 'release/' prefix
+                def version = branchName =~ /^release\/(.*)$/
+                if (version.size() > 0) {
+                    version = version[0][1]
+                } else {
+                    version = 'unknown'
+                }
+              }
+              // End of setting image tag
+                // Build Docker image and tag it
+              def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
+              sh "docker push ${dockerTag}"
               sh 'echo "Pushing..."; sleep 5; echo "Push finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'push', state: 'success'
@@ -107,12 +150,21 @@ pipeline {
       }
     }
     stage('deploy') {
+      when {
+          not {
+              branch 'release/*' // Exclude branches starting with 'release/'
+          }
+          allOf {
+              branch 'main'
+              branch 'development'
+          }
+      }
       steps {
         container('jenkins-standard-agent') {
           updateGitlabCommitStatus name: 'deploy', state: 'running'
           script {
             try {
-              // Custom command here: 
+              // Custom command here:
               sh 'echo "Deploying..."; sleep 5; echo "Deploy finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'deploy', state: 'success'
