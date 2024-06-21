@@ -11,6 +11,10 @@ pipeline {
       operator: "Equal"
       value: "runner"
       effect: "NoSchedule"
+    volumes:
+    - name: docker-socket
+      hostPath:
+        path: /var/run/docker.sock  # Mount Docker socket from host
     containers:
     - name: jenkins-standard-agent
       image: asia-southeast2-docker.pkg.dev/medinesia-dev/devops/jenkins-agent:latest
@@ -18,6 +22,9 @@ pipeline {
       command:
       - cat
       tty: true
+      volumeMounts:
+      - name: docker-socket
+        mountPath: /var/run/docker.sock
       resources:
         requests:
           cpu: 100m
