@@ -74,7 +74,7 @@ pipeline {
               def branchName = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
               if (branchName.startsWith('release/')){
                 // Extract version after 'release/' prefix
-                def version = branchName =~ /^release\/(.*)$/
+                version = branchName =~ /^release\/(.*)$/
                 if (version.size() > 0) {
                     version = version[0][1]
                 } else {
@@ -127,7 +127,7 @@ pipeline {
               def branchName = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
               if (branchName.startsWith('release/')){
                 // Extract version after 'release/' prefix
-                def version = branchName =~ /^release\/(.*)$/
+                version = branchName =~ /^release\/(.*)$/
                 if (version.size() > 0) {
                     version = version[0][1]
                 } else {
