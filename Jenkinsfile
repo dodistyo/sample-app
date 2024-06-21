@@ -27,10 +27,10 @@ pipeline {
       resources:
         requests:
           cpu: 100m
-          memory: 6Gi
+          memory: 512Mi
         limits:
           cpu: 300m
-          memory: 8Gi'''
+          memory: 1Gi'''
     }
   }
   options {
