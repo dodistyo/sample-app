@@ -1,7 +1,7 @@
 pipeline {
   agent {
     kubernetes {
-      cloud 'kubernetes'\
+      cloud 'kubernetes'
       nodeSelector 'purpose=runner'
       serviceAccount 'jenkins-agent-sa'
       yaml '''spec:
@@ -10,18 +10,20 @@ pipeline {
       operator: "Equal"
       value: "runner"
       effect: "NoSchedule"
+    volumes:
+    - name: docker-socket
+      hostPath:
+        path: /var/run/docker.sock  # Mount Docker socket from host
     containers:
-    - name: kaniko
-      image: gcr.io/kaniko-project/executor:debug
-      command:
-      - cat
-      tty: true
     - name: jenkins-standard-agent
       image: asia-southeast2-docker.pkg.dev/medinesia-dev/devops/jenkins-agent:latest
       imagePullPolicy: Always
       command:
       - cat
       tty: true
+      volumeMounts:
+      - name: docker-socket
+        mountPath: /var/run/docker.sock
       resources:
         requests:
           cpu: 100m
@@ -72,7 +74,24 @@ pipeline {
           script {
             try {
               // Custom command here: 
-              sh 'echo "Building..."; sleep 5; echo "Build finished!"'
+              // Setting image tag
+                // Extract branch name
+              def version = '${SHORT_COMMIT_HASH}'
+              def branchName = env.BRANCH_NAME
+              if (branchName != null && branchName.startsWith('release/')){
+                // Extract version after 'release/' prefix
+                version = branchName =~ /^release\/(.*)$/
+                if (version.size() > 0) {
+                    version = version[0][1]
+                } else {
+                    version = 'unknown'
+                }
+              }
+              // End of setting image tag
+                // Build Docker image and tag it
+              def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
+              sh "docker build -t ${dockerTag} ."
+              sh 'echo "Building..."; sleep 30; echo "Build finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'build', state: 'success'
             } catch (Exception e){
@@ -103,7 +122,7 @@ pipeline {
     }
     stage('push') {
       steps {
-        container('kaniko') {
+        container('jenkins-standard-agent') {
           updateGitlabCommitStatus name: 'push', state: 'running'
           script {
             try {
@@ -122,11 +141,10 @@ pipeline {
                 }
               }
               // End of setting image tag
-              sh '''
-              /kaniko/executor --dockerfile `pwd`/Dockerfile \
-                               --context `pwd` \
-                               --destination asia-southeast2-docker.pkg.dev/medinesia-dev/devops/sample:latest
-              '''
+                // Build Docker image and tag it
+              def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
+              sh "gcloud auth configure-docker asia-southeast2-docker.pkg.dev"
+              sh "docker push ${dockerTag}"
               sh 'echo "Pushing..."; sleep 5; echo "Push finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'push', state: 'success'
