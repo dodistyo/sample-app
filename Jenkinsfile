@@ -2,7 +2,6 @@ pipeline {
   agent {
     kubernetes {
       cloud 'kubernetes'
-      inheritFrom 'jenkins-standard-agent'
       nodeSelector 'cloud.google.com/gke-nodepool=runner'
       serviceAccount 'jenkins-agent-sa'
       yaml '''spec:
@@ -10,20 +9,7 @@ pipeline {
     - key: "purpose"
       operator: "Equal"
       value: "runner"
-      effect: "NoSchedule"
-    containers:
-    - name: jenkins-standard-agent
-      image: asia-southeast2-docker.pkg.dev/medinesia-dev/devops/jenkins-agent:latest
-      command:
-      - cat
-      tty: true
-      resources:
-        requests:
-          cpu: 100m
-          memory: 256Mi
-        limits:
-          cpu: 300m
-          memory: 512Mi'''
+      effect: "NoSchedule"'''
     }
   }
   options {
