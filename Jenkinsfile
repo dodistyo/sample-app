@@ -33,7 +33,7 @@ pipeline {
 
   // Update the values
   environment {
-    REGISTRY = 'asia-southeast2-docker.pkg.dev/medinesia-dev/devops'
+    DOCKER_REGISTRY = 'asia-southeast2-docker.pkg.dev/medinesia-dev/devops'
     IMAGE_NAME = 'sample'
     SHORT_COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
   }
