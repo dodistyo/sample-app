@@ -150,6 +150,8 @@ pipeline {
               // End of setting image tag
                 // Build Docker image and tag it
               def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
+              sh 'pwd'
+              sh 'echo ${dockerTag}'
               sh '''
               /kaniko/executor --dockerfile `pwd`/Dockerfile \
                                --context `pwd` \
