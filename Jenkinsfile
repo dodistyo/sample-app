@@ -10,12 +10,20 @@ pipeline {
       operator: "Equal"
       value: "runner"
       effect: "NoSchedule"
+    volumes:
+    - name: kaniko-secret
+      secret:
+        secretName: gcr-json-key
     containers:
     - name: kaniko
       image: gcr.io/kaniko-project/executor:debug
       command:
       - cat
       tty: true
+      volumeMounts:
+      - name: kaniko-secret
+        mountPath: /kaniko/.docker
+        readOnly: true
     - name: jenkins-standard-agent
       image: asia-southeast2-docker.pkg.dev/medinesia-dev/devops/jenkins-agent:latest
       imagePullPolicy: Always
