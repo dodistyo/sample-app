@@ -2,6 +2,8 @@ pipeline {
   agent {
     kubernetes {
       cloud 'kubernetes'
+      inheritFrom 'jenkins-standard-agent'
+      defaultContainer 'jenkins-standard-agent'
       nodeSelector 'cloud.google.com/gke-nodepool=runner'
       serviceAccount 'jenkins-agent-sa'
       yaml '''spec:
@@ -9,7 +11,20 @@ pipeline {
     - key: "purpose"
       operator: "Equal"
       value: "runner"
-      effect: "NoSchedule"'''
+      effect: "NoSchedule"
+    containers:
+    - name: jenkins-standard-agent
+      image: asia-southeast2-docker.pkg.dev/medinesia-dev/devops/jenkins-agent:latest
+      command:
+      - cat
+      tty: true
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: 300m
+          memory: 512Mi'''
     }
   }
   options {
@@ -28,109 +43,101 @@ pipeline {
   stages {
     stage('prerun') {
       steps {
-        container('jnlp') {
-          updateGitlabCommitStatus name: 'prerun', state: 'running'
-          script {
-            try {
-              // Custom command here: 
-              sh 'gcloud auth list'
-              sh 'pwd'
-              sh 'ls'
-              // End of custom command
-              updateGitlabCommitStatus name: 'prerun', state: 'success'
-            } catch (Exception e){
-              updateGitlabCommitStatus name: 'prerun', state: 'failed'
-              throw e
-            }
+        updateGitlabCommitStatus name: 'prerun', state: 'running'
+        script {
+          try {
+            // Custom command here: 
+            sh 'gcloud auth list'
+            sh 'pwd'
+            sh 'ls'
+            // End of custom command
+            updateGitlabCommitStatus name: 'prerun', state: 'success'
+          } catch (Exception e){
+            updateGitlabCommitStatus name: 'prerun', state: 'failed'
+            throw e
           }
         }
       }
     }
     stage('build') {
       steps {
-        container('jnlp') {
-          updateGitlabCommitStatus name: 'build', state: 'running'
-          script {
-            try {
-              // Custom command here: 
-              // Setting image tag
-                // Extract branch name
-              def version = '${SHORT_COMMIT_HASH}'
-              def branchName = env.BRANCH_NAME
-              if (branchName != null && branchName.startsWith('release/')){
-                // Extract version after 'release/' prefix
-                version = branchName =~ /^release\/(.*)$/
-                if (version.size() > 0) {
-                    version = version[0][1]
-                } else {
-                    version = 'unknown'
-                }
+        updateGitlabCommitStatus name: 'build', state: 'running'
+        script {
+          try {
+            // Custom command here: 
+            // Setting image tag
+              // Extract branch name
+            def version = '${SHORT_COMMIT_HASH}'
+            def branchName = env.BRANCH_NAME
+            if (branchName != null && branchName.startsWith('release/')){
+              // Extract version after 'release/' prefix
+              version = branchName =~ /^release\/(.*)$/
+              if (version.size() > 0) {
+                  version = version[0][1]
+              } else {
+                  version = 'unknown'
               }
-              // End of setting image tag
-                // Build Docker image and tag it
-              def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
-              sh "docker build -t ${dockerTag} ."
-              sh 'echo "Building..."; sleep 120; echo "Build finished!"'
-              // End of custom command
-              updateGitlabCommitStatus name: 'build', state: 'success'
-            } catch (Exception e){
-              updateGitlabCommitStatus name: 'build', state: 'failed'
-              throw e
             }
+            // End of setting image tag
+              // Build Docker image and tag it
+            def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
+            sh "docker build -t ${dockerTag} ."
+            sh 'echo "Building..."; sleep 120; echo "Build finished!"'
+            // End of custom command
+            updateGitlabCommitStatus name: 'build', state: 'success'
+          } catch (Exception e){
+            updateGitlabCommitStatus name: 'build', state: 'failed'
+            throw e
           }
         }
       }
     }
     stage('test') {
       steps {
-        container('jnlp') {
-          updateGitlabCommitStatus name: 'test', state: 'running'
-          script {
-            try {
-              // Custom command here: 
-              sh 'echo "Testing..."; sleep 5; echo "Test finished!"'
-              // End of custom command
-              updateGitlabCommitStatus name: 'test', state: 'success'
-            } catch (Exception e){
-              updateGitlabCommitStatus name: 'test', state: 'failed'
-              throw e
-            }
+        updateGitlabCommitStatus name: 'test', state: 'running'
+        script {
+          try {
+            // Custom command here: 
+            sh 'echo "Testing..."; sleep 5; echo "Test finished!"'
+            // End of custom command
+            updateGitlabCommitStatus name: 'test', state: 'success'
+          } catch (Exception e){
+            updateGitlabCommitStatus name: 'test', state: 'failed'
+            throw e
           }
         }
       }
     }
     stage('push') {
       steps {
-        container('jnlp') {
-          updateGitlabCommitStatus name: 'push', state: 'running'
-          script {
-            try {
-              // Custom command here: 
-              // Setting image tag
-                // Extract branch name
-              def version = '${SHORT_COMMIT_HASH}'
-              def branchName = env.BRANCH_NAME
-              if (branchName != null && branchName.startsWith('release/')){
-                // Extract version after 'release/' prefix
-                version = branchName =~ /^release\/(.*)$/
-                if (version.size() > 0) {
-                    version = version[0][1]
-                } else {
-                    version = 'unknown'
-                }
+        updateGitlabCommitStatus name: 'push', state: 'running'
+        script {
+          try {
+            // Custom command here: 
+            // Setting image tag
+              // Extract branch name
+            def version = '${SHORT_COMMIT_HASH}'
+            def branchName = env.BRANCH_NAME
+            if (branchName != null && branchName.startsWith('release/')){
+              // Extract version after 'release/' prefix
+              version = branchName =~ /^release\/(.*)$/
+              if (version.size() > 0) {
+                  version = version[0][1]
+              } else {
+                  version = 'unknown'
               }
-              // End of setting image tag
-                // Build Docker image and tag it
-              def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
-              sh "docker push ${dockerTag}"
-              sh "gcloud auth configure-docker asia-southeast2-docker.pkg.dev"
-              sh 'echo "Pushing..."; sleep 5; echo "Push finished!"'
-              // End of custom command
-              updateGitlabCommitStatus name: 'push', state: 'success'
-            } catch (Exception e){
-              updateGitlabCommitStatus name: 'push', state: 'failed'
-              throw e
             }
+            // End of setting image tag
+              // Build Docker image and tag it
+            def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
+            sh "docker push ${dockerTag}"
+            sh "gcloud auth configure-docker asia-southeast2-docker.pkg.dev"
+            sh 'echo "Pushing..."; sleep 5; echo "Push finished!"'
+            // End of custom command
+            updateGitlabCommitStatus name: 'push', state: 'success'
+          } catch (Exception e){
+            updateGitlabCommitStatus name: 'push', state: 'failed'
+            throw e
           }
         }
       }
@@ -146,18 +153,16 @@ pipeline {
           }
       }
       steps {
-        container('jnlp') {
-          updateGitlabCommitStatus name: 'deploy', state: 'running'
-          script {
-            try {
-              // Custom command here:
-              sh 'echo "Deploying..."; sleep 5; echo "Deploy finished!"'
-              // End of custom command
-              updateGitlabCommitStatus name: 'deploy', state: 'success'
-            } catch (Exception e){
-              updateGitlabCommitStatus name: 'deploy', state: 'failed'
-              throw e
-            }
+        updateGitlabCommitStatus name: 'deploy', state: 'running'
+        script {
+          try {
+            // Custom command here:
+            sh 'echo "Deploying..."; sleep 5; echo "Deploy finished!"'
+            // End of custom command
+            updateGitlabCommitStatus name: 'deploy', state: 'success'
+          } catch (Exception e){
+            updateGitlabCommitStatus name: 'deploy', state: 'failed'
+            throw e
           }
         }
       }
