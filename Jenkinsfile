@@ -110,7 +110,7 @@ pipeline {
               // Custom command here: 
               // Setting image tag
                 // Extract branch name
-              def version = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
+              def version = '${SHORT_COMMIT_HASH}'
               def branchName = env.BRANCH_NAME
               if (branchName != null && branchName.startsWith('release/')){
                 // Extract version after 'release/' prefix
@@ -127,6 +127,7 @@ pipeline {
               sh 'pwd'
               sh 'echo ${branchName}'
               sh 'echo ${dockerTag}'
+              sh 'echo ${version}'
               sh '''
               /kaniko/executor --dockerfile `pwd`/Dockerfile \
                                --context `pwd` \
