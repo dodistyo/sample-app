@@ -10,20 +10,12 @@ pipeline {
       operator: "Equal"
       value: "runner"
       effect: "NoSchedule"
-    volumes:
-    - name: kaniko-secret
-      secret:
-        secretName: gcr-json-key
     containers:
     - name: kaniko
       image: gcr.io/kaniko-project/executor:debug
       command:
       - cat
       tty: true
-      volumeMounts:
-      - name: kaniko-secret
-        mountPath: /kaniko/.docker
-        readOnly: true
     - name: jenkins-standard-agent
       image: asia-southeast2-docker.pkg.dev/medinesia-dev/devops/jenkins-agent:latest
       imagePullPolicy: Always
@@ -80,7 +72,7 @@ pipeline {
           script {
             try {
               // Custom command here: 
-              sh 'echo "Building..."; sleep 15; echo "Build finished!"'
+              sh 'echo "Building..."; sleep 5; echo "Build finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'build', state: 'success'
             } catch (Exception e){
@@ -130,12 +122,6 @@ pipeline {
                 }
               }
               // End of setting image tag
-                // Build Docker image and tag it
-              def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
-              sh 'pwd'
-              sh 'echo ${branchName}'
-              sh 'echo ${dockerTag}'
-              sh 'echo ${version}'
               sh '''
               /kaniko/executor --dockerfile `pwd`/Dockerfile \
                                --context `pwd` \
