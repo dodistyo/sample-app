@@ -69,7 +69,7 @@ pipeline {
               // Custom command here: 
               // Setting image tag
                 // Extract branch name
-              def version = ${SHORT_COMMIT_HASH}
+              def version = '${SHORT_COMMIT_HASH}'
               def branchName = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
               if (branchName.startsWith('release/')){
                 // Extract version after 'release/' prefix
@@ -122,7 +122,7 @@ pipeline {
               // Custom command here: 
               // Setting image tag
                 // Extract branch name
-              def version = ${SHORT_COMMIT_HASH}
+              def version = '${SHORT_COMMIT_HASH}'
               def branchName = sh(script: 'git rev-parse --abbrev-ref HEAD', returnStdout: true).trim()
               if (branchName.startsWith('release/')){
                 // Extract version after 'release/' prefix
@@ -137,6 +137,7 @@ pipeline {
                 // Build Docker image and tag it
               def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
               sh "docker push ${dockerTag}"
+              sh "gcloud auth configure-docker asia-southeast2-docker.pkg.dev"
               sh 'echo "Pushing..."; sleep 5; echo "Push finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'push', state: 'success'
