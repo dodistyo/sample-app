@@ -14,12 +14,17 @@ pipeline {
         operator: "Equal"
         value: "runner"
         effect: "NoSchedule"
+      containers:
+      - name: jenkins
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 300m
+            memory: 512mi
       '''
     }
-  }
-  options {
-    gitLabConnection('gitlab')
-    gitlabBuilds(builds: ['build'])
   }
   stages {
     stage('Prerun') {
