@@ -11,19 +11,25 @@ pipeline {
       value: "runner"
       effect: "NoSchedule"
     volumes:
-    - name: docker-socket
-      hostPath:
-        path: /var/run/docker.sock  # Mount Docker socket from host
+    - name: kaniko-secret
+      secret:
+        secretName: gcr-json-key
     containers:
+    - name: kaniko
+      image: gcr.io/kaniko-project/executor:debug
+      command:
+      - cat
+      tty: true
+      volumeMounts:
+      - name: kaniko-secret
+        mountPath: /kaniko/.docker
+        readOnly: true
     - name: jenkins-standard-agent
       image: asia-southeast2-docker.pkg.dev/medinesia-dev/devops/jenkins-agent:latest
       imagePullPolicy: Always
       command:
       - cat
       tty: true
-      volumeMounts:
-      - name: docker-socket
-        mountPath: /var/run/docker.sock
       resources:
         requests:
           cpu: 100m
@@ -89,8 +95,9 @@ pipeline {
               }
               // End of setting image tag
                 // Build Docker image and tag it
-              def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
-              sh "docker build -t ${dockerTag} ."
+              // def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
+              // def dockerTagLatest = "${DOCKER_REGISTRY}/${IMAGE_NAME}:latest"
+              // sh "docker build -t ${dockerTag} ${dockerTagLatest} ."
               sh 'echo "Building..."; sleep 30; echo "Build finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'build', state: 'success'
@@ -122,7 +129,7 @@ pipeline {
     }
     stage('push') {
       steps {
-        container('jenkins-standard-agent') {
+        container('kaniko') {
           updateGitlabCommitStatus name: 'push', state: 'running'
           script {
             try {
@@ -143,8 +150,11 @@ pipeline {
               // End of setting image tag
                 // Build Docker image and tag it
               def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
-              sh "gcloud auth configure-docker asia-southeast2-docker.pkg.dev"
-              sh "docker push ${dockerTag}"
+              sh '''
+              /kaniko/executor --dockerfile `pwd`/Dockerfile \
+                               --context `pwd` \
+                               --destination=${dockerTag}
+              '''
               sh 'echo "Pushing..."; sleep 5; echo "Push finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'push', state: 'success'
