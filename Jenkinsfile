@@ -41,14 +41,14 @@ pipeline {
 
   stages {
     stage('prerun') {
+      // Update the values
+      environment {
+        DOCKER_REGISTRY = 'asia-southeast2-docker.pkg.dev/medinesia-dev/devops'
+        IMAGE_NAME = 'sample'
+        SHORT_COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
+      }
+      // End of update the values
       steps {
-          // Update the values
-          environment {
-            DOCKER_REGISTRY = 'asia-southeast2-docker.pkg.dev/medinesia-dev/devops'
-            IMAGE_NAME = 'sample'
-            SHORT_COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
-          }
-          // End of update the values
         updateGitlabCommitStatus name: 'prerun', state: 'running'
         script {
           try {
