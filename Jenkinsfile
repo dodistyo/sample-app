@@ -71,7 +71,7 @@ pipeline {
                 // Extract branch name
               def version = '${SHORT_COMMIT_HASH}'
               def branchName = env.BRANCH_NAME
-              if (branchName.startsWith('release/')){
+              if (branchName != null && branchName.startsWith('release/')){
                 // Extract version after 'release/' prefix
                 version = branchName =~ /^release\/(.*)$/
                 if (version.size() > 0) {
@@ -124,7 +124,7 @@ pipeline {
                 // Extract branch name
               def version = '${SHORT_COMMIT_HASH}'
               def branchName = env.BRANCH_NAME
-              if (branchName.startsWith('release/')){
+              if (branchName != null && branchName.startsWith('release/')){
                 // Extract version after 'release/' prefix
                 version = branchName =~ /^release\/(.*)$/
                 if (version.size() > 0) {
