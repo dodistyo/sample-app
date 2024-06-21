@@ -30,17 +30,6 @@ pipeline {
     gitLabConnection('gitlab-connection-ihc')
     gitlabBuilds(builds: ['prerun', 'build', 'test', 'push', 'deploy'])
   }
-  post {
-    failure {
-      updateGitlabCommitStatus name: 'build', state: 'failed'
-    }
-    success {
-      updateGitlabCommitStatus name: 'build', state: 'success'
-    }
-    aborted {
-      updateGitlabCommitStatus name: 'build', state: 'canceled'
-    }
-  }
 
   stages {
     stage('prerun') {
@@ -49,9 +38,11 @@ pipeline {
           updateGitlabCommitStatus name: 'prerun', state: 'running'
           script {
             try {
+              // Custom command here: 
               sh 'gcloud auth list'
               sh 'pwd'
               sh 'ls'
+              // End of custom command
               updateGitlabCommitStatus name: 'prerun', state: 'success'
             } catch (Exception e){
               updateGitlabCommitStatus name: 'prerun', state: 'failed'
@@ -67,7 +58,9 @@ pipeline {
           updateGitlabCommitStatus name: 'build', state: 'running'
           script {
             try {
-              sh 'echo "Building..."; sleep 10; echo "Build finished!"'
+              // Custom command here: 
+              sh 'echo "Building..."; sleep 120; echo "Build finished!"'
+              // End of custom command
               updateGitlabCommitStatus name: 'build', state: 'success'
             } catch (Exception e){
               updateGitlabCommitStatus name: 'build', state: 'failed'
@@ -83,7 +76,9 @@ pipeline {
           updateGitlabCommitStatus name: 'test', state: 'running'
           script {
             try {
+              // Custom command here: 
               sh 'echo "Testing..."; sleep 3; echo "Test finished!"'
+              // End of custom command
               updateGitlabCommitStatus name: 'test', state: 'success'
             } catch (Exception e){
               updateGitlabCommitStatus name: 'test', state: 'failed'
@@ -99,7 +94,9 @@ pipeline {
           updateGitlabCommitStatus name: 'push', state: 'running'
           script {
             try {
+              // Custom command here: 
               sh 'echo "Pushing..."; sleep 5; echo "Push finished!"'
+              // End of custom command
               updateGitlabCommitStatus name: 'push', state: 'success'
             } catch (Exception e){
               updateGitlabCommitStatus name: 'push', state: 'failed'
@@ -115,7 +112,9 @@ pipeline {
           updateGitlabCommitStatus name: 'deploy', state: 'running'
           script {
             try {
+              // Custom command here: 
               sh 'echo "Deploying..."; sleep 5; echo "Deploy finished!"'
+              // End of custom command
               updateGitlabCommitStatus name: 'deploy', state: 'success'
             } catch (Exception e){
               updateGitlabCommitStatus name: 'deploy', state: 'failed'
