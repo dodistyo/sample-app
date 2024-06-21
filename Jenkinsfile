@@ -16,6 +16,7 @@ pipeline {
         effect: "NoSchedule"
       containers:
       - name: jenkins
+        image: asia-southeast2-docker.pkg.dev/medinesia-dev/devops/jenkins-agent:latest
         resources:
           requests:
             cpu: 100m
