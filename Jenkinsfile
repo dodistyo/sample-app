@@ -10,20 +10,12 @@ pipeline {
       operator: "Equal"
       value: "runner"
       effect: "NoSchedule"
-    volumes:
-    - name: kaniko-secret
-      secret:
-        secretName: gcr-json-key
     containers:
     - name: kaniko
       image: gcr.io/kaniko-project/executor:debug
       command:
       - cat
       tty: true
-      volumeMounts:
-      - name: kaniko-secret
-        mountPath: /kaniko/.docker
-        readOnly: true
     - name: jenkins-standard-agent
       image: asia-southeast2-docker.pkg.dev/medinesia-dev/devops/jenkins-agent:latest
       imagePullPolicy: Always
@@ -80,24 +72,6 @@ pipeline {
           script {
             try {
               // Custom command here: 
-              // Setting image tag
-                // Extract branch name
-              def version = '${SHORT_COMMIT_HASH}'
-              def branchName = env.BRANCH_NAME
-              if (branchName != null && branchName.startsWith('release/')){
-                // Extract version after 'release/' prefix
-                version = branchName =~ /^release\/(.*)$/
-                if (version.size() > 0) {
-                    version = version[0][1]
-                } else {
-                    version = 'unknown'
-                }
-              }
-              // End of setting image tag
-                // Build Docker image and tag it
-              // def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
-              // def dockerTagLatest = "${DOCKER_REGISTRY}/${IMAGE_NAME}:latest"
-              // sh "docker build -t ${dockerTag} ${dockerTagLatest} ."
               sh 'echo "Building..."; sleep 15; echo "Build finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'build', state: 'success'
@@ -136,7 +110,7 @@ pipeline {
               // Custom command here: 
               // Setting image tag
                 // Extract branch name
-              def version = '${SHORT_COMMIT_HASH}'
+              def version = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
               def branchName = env.BRANCH_NAME
               if (branchName != null && branchName.startsWith('release/')){
                 // Extract version after 'release/' prefix
@@ -151,11 +125,12 @@ pipeline {
                 // Build Docker image and tag it
               def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
               sh 'pwd'
+              sh 'echo ${branchName}'
               sh 'echo ${dockerTag}'
               sh '''
               /kaniko/executor --dockerfile `pwd`/Dockerfile \
                                --context `pwd` \
-                               --destination ${dockerTag}
+                               --destination asia-southeast2-docker.pkg.dev/medinesia-dev/devops/sample:latest
               '''
               sh 'echo "Pushing..."; sleep 5; echo "Push finished!"'
               // End of custom command
