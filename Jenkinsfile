@@ -35,7 +35,7 @@ pipeline {
   }
   options {
     gitLabConnection('gitlab-connection-ihc')
-    gitlabBuilds(builds: ['prerun', 'build', 'test', 'push', 'deploy'])
+    gitlabBuilds(builds: ['build', 'test', 'push', 'deploy'])
   }
 
   // Update the values
@@ -43,7 +43,6 @@ pipeline {
     DOCKER_REGISTRY = 'asia-southeast2-docker.pkg.dev/medinesia-dev/devops'
     IMAGE_NAME = 'sample'
     SHORT_COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
-    PRERUN_STAGE_EXECUTED = false
     BUILD_STAGE_EXECUTED = false
     TEST_STAGE_EXECUTED = false
     PUSH_STAGE_EXECUTED = false
@@ -52,15 +51,8 @@ pipeline {
   // End of update the values
   stages {
     stage('prerun') {
-      // Conditional branch
-      when {
-        expression {
-          env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'development' || env.BRANCH_NAME.startsWith('release/')
-        }
-      }
       steps {
         container('jenkins-standard-agent') {
-          updateGitlabCommitStatus name: 'prerun', state: 'running'
           script {
             try {
               // Custom command here: 
@@ -68,18 +60,9 @@ pipeline {
               sh 'pwd'
               sh 'ls'
               // End of custom command
-              updateGitlabCommitStatus name: 'prerun', state: 'success'
             } catch (Exception e){
-              updateGitlabCommitStatus name: 'prerun', state: 'failed'
               throw e
             }
-          }
-        }
-      }
-      post {
-        success {
-          script{
-            env.PRERUN_STAGE_EXECUTED = true
           }
         }
       }
@@ -243,26 +226,29 @@ pipeline {
         }
       }
     }
-  }
-  // Post actions can be defined at the pipeline level
-  post {
-    always {
-      script {
-        // Check if stages were skipped based on build results
-        if (!env.PRERUN_STAGE_EXECUTED.toBoolean()) {
-          updateGitlabCommitStatus name: 'prerun', state: 'skipped'
-        }
-        if (!env.BUILD_STAGE_EXECUTED.toBoolean()) {
-          updateGitlabCommitStatus name: 'build', state: 'skipped'
-        }
-        if (!env.TEST_STAGE_EXECUTED.toBoolean()) {
-          updateGitlabCommitStatus name: 'test', state: 'skipped'
-        }
-        if (!env.PUSH_STAGE_EXECUTED.toBoolean()) {
-          updateGitlabCommitStatus name: 'push', state: 'skipped'
-        }
-        if (!env.DEPLOY_STAGE_EXECUTED.toBoolean()) {
-          updateGitlabCommitStatus name: 'deploy', state: 'skipped'
+    stage('postrun') {
+      steps {
+        container('jenkins-standard-agent') {
+          script {
+            try {
+              // Custom command here: 
+              if (!env.BUILD_STAGE_EXECUTED.toBoolean()) {
+                updateGitlabCommitStatus name: 'build', state: 'skipped'
+              }
+              if (!env.TEST_STAGE_EXECUTED.toBoolean()) {
+                updateGitlabCommitStatus name: 'test', state: 'skipped'
+              }
+              if (!env.PUSH_STAGE_EXECUTED.toBoolean()) {
+                updateGitlabCommitStatus name: 'push', state: 'skipped'
+              }
+              if (!env.DEPLOY_STAGE_EXECUTED.toBoolean()) {
+                updateGitlabCommitStatus name: 'deploy', state: 'skipped'
+              }
+              // End of custom command
+            } catch (Exception e){
+              throw e
+            }
+          }
         }
       }
     }
