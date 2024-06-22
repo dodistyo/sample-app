@@ -45,19 +45,11 @@ pipeline {
     SHORT_COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
   }
   // End of update the values
-
-  // GitLab integration status update
-  post {
-    failure {
-      updateGitlabCommitStatus name: 'build', state: 'failed'
+  // Define the branches you want to trigger this pipeline on
+    triggers {
+        // Trigger on push events to these branches
+        pollSCM branches: [[name: 'main'], [name: 'development'], [name: 'release/*']]
     }
-    success {
-      updateGitlabCommitStatus name: 'build', state: 'success'
-    }
-    aborted {
-      updateGitlabCommitStatus name: 'build', state: 'canceled'
-    }
-  }
 
   stages {
     stage('prerun') {
@@ -172,7 +164,7 @@ pipeline {
     stage('deploy') {
       when {
         expression {
-          env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main'
+          env.BRANCH_NAME == 'development' || env.BRANCH_NAME == 'main'
         }
       }
       steps {
@@ -189,6 +181,19 @@ pipeline {
               throw e
             }
           }
+        }
+      }
+    }
+  }
+  // Post actions can be defined at the pipeline level
+  post {
+    always {
+      script {
+        // Get the name of the current stage
+        def currentStage = env.STAGE_NAME
+        // Check if stages were skipped based on build results
+        if (currentBuild.result == null) {
+          updateGitlabCommitStatus name: currentStage, state: 'skipped'
         }
       }
     }
