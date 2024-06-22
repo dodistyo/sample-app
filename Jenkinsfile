@@ -104,7 +104,7 @@ pipeline {
                 // Build Docker image and tag it
               def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
               sh "docker build -t ${dockerTag} ."
-              sh 'echo "Building..."; sleep 30; echo "Build finished!"'
+              sh 'echo "Building..."; sleep 50; echo "Build finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'build', state: 'success'
             } catch (Exception e){
@@ -193,8 +193,12 @@ pipeline {
         }
       }
       post {
-        notBuilt {
-          updateGitlabCommitStatus name: 'deploy', state: 'skipped'
+        always {
+          script {
+            if (env.DEPLOY_STAGE_SKIPPED == 'true') {
+              updateGitlabCommitStatus name: 'deploy', state: 'skipped'
+            }
+          }
         }
       }
     }
