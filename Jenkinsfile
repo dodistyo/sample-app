@@ -46,6 +46,19 @@ pipeline {
   }
   // End of update the values
 
+  // GitLab integration status update
+  post {
+    failure {
+      updateGitlabCommitStatus name: 'build', state: 'failed'
+    }
+    success {
+      updateGitlabCommitStatus name: 'build', state: 'success'
+    }
+    aborted {
+      updateGitlabCommitStatus name: 'build', state: 'canceled'
+    }
+  }
+
   stages {
     stage('prerun') {
       steps {
@@ -177,6 +190,11 @@ pipeline {
               throw e
             }
           }
+        }
+      }
+      post {
+        notBuilt {
+          updateGitlabCommitStatus name: 'deploy', state: 'skipped'
         }
       }
     }
