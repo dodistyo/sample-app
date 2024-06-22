@@ -195,7 +195,8 @@ pipeline {
       post {
         always {
           script {
-            if (env.DEPLOY_STAGE_SKIPPED == 'true') {
+            sh 'echo ${currentBuild.currentResult}'
+            if (currentBuild.currentResult == 'NOT_BUILT') {
               updateGitlabCommitStatus name: 'deploy', state: 'skipped'
             }
           }
