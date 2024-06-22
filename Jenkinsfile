@@ -92,7 +92,8 @@ pipeline {
              sh """
                 /kaniko/executor --dockerfile=Dockerfile \
                 --context=dir://`pwd` \
-                --destination=${dockerTag}
+                --destination=${dockerTag} \
+                --buildvcs=false
                 """
               // End of custom command
               updateGitlabCommitStatus name: 'build', state: 'success'
