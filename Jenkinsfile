@@ -43,6 +43,11 @@ pipeline {
     DOCKER_REGISTRY = 'asia-southeast2-docker.pkg.dev/medinesia-dev/devops'
     IMAGE_NAME = 'sample'
     SHORT_COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
+    PRERUN_STAGE_EXECUTED = false
+    BUILD_STAGE_EXECUTED = false
+    TEST_STAGE_EXECUTED = false
+    PUSH_STAGE_EXECUTED = false
+    DEPLOY_STAGE_EXECUTED = false
   }
   // End of update the values
   stages {
@@ -68,6 +73,13 @@ pipeline {
               updateGitlabCommitStatus name: 'prerun', state: 'failed'
               throw e
             }
+          }
+        }
+      }
+      post {
+        success {
+          script{
+            env.PRERUN_STAGE_EXECUTED = true
           }
         }
       }
@@ -112,6 +124,13 @@ pipeline {
           }
         }
       }
+      post {
+        success {
+          script{
+            env.BUILD_STAGE_EXECUTED = true
+          }
+        }
+      }
     }
     stage('test') {
       // Conditional branch
@@ -133,6 +152,13 @@ pipeline {
               updateGitlabCommitStatus name: 'test', state: 'failed'
               throw e
             }
+          }
+        }
+      }
+      post {
+        success {
+          script{
+            env.TEST_STAGE_EXECUTED = true
           }
         }
       }
@@ -178,6 +204,13 @@ pipeline {
           }
         }
       }
+      post {
+        success {
+          script{
+            env.PUSH_STAGE_EXECUTED = true
+          }
+        }
+      }
     }
     stage('deploy') {
       // Conditional branch
@@ -202,18 +235,34 @@ pipeline {
           }
         }
       }
+      post {
+        success {
+          script{
+            env.DEPLOY_STAGE_EXECUTED = true
+          }
+        }
+      }
     }
   }
   // Post actions can be defined at the pipeline level
   post {
     always {
       script {
-        // Get the name of the current stage
-        def currentStage = env.STAGE_NAME
-        sh 'echo "test : ${currentStage}"'
         // Check if stages were skipped based on build results
-        if (currentBuild.result == null) {
-          updateGitlabCommitStatus name: currentStage, state: 'skipped'
+        if (!env.PRERUN_STAGE_EXECUTED.toBoolean()) {
+          updateGitlabCommitStatus name: 'prerun', state: 'skipped'
+        }
+        if (!env.BUILD_STAGE_EXECUTED.toBoolean()) {
+          updateGitlabCommitStatus name: 'build', state: 'skipped'
+        }
+        if (!env.TEST_STAGE_EXECUTED.toBoolean()) {
+          updateGitlabCommitStatus name: 'test', state: 'skipped'
+        }
+        if (!env.PUSH_STAGE_EXECUTED.toBoolean()) {
+          updateGitlabCommitStatus name: 'push', state: 'skipped'
+        }
+        if (!env.DEPLOY_STAGE_EXECUTED.toBoolean()) {
+          updateGitlabCommitStatus name: 'deploy', state: 'skipped'
         }
       }
     }
