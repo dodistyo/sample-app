@@ -181,7 +181,7 @@ pipeline {
                 // Build Docker image and tag it
               def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
               sh """
-                 crane push ${dockerTag}
+                 crane push ${IMAGE_NAME}-${version}.tar ${dockerTag}
                  """
               sh 'echo "Pushing..."; sleep 5; echo "Push finished!"'
               // End of custom command
