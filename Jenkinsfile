@@ -210,6 +210,7 @@ pipeline {
       script {
         // Get the name of the current stage
         def currentStage = env.STAGE_NAME
+        sh 'echo "test : ${currentStage}"'
         // Check if stages were skipped based on build results
         if (currentBuild.result == null) {
           updateGitlabCommitStatus name: currentStage, state: 'skipped'
