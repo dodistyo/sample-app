@@ -47,6 +47,12 @@ pipeline {
   // End of update the values
   stages {
     stage('prerun') {
+      // Conditional branch
+      when {
+        expression {
+          env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'development' || env.BRANCH_NAME.startsWith('release/')
+        }
+      }
       steps {
         container('jenkins-standard-agent') {
           updateGitlabCommitStatus name: 'prerun', state: 'running'
