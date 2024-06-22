@@ -104,7 +104,7 @@ pipeline {
                 // Build Docker image and tag it
               def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
               sh "docker build -t ${dockerTag} ."
-              sh 'echo "Building..."; sleep 50; echo "Build finished!"'
+              sh 'echo "Building..."; sleep 5; echo "Build finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'build', state: 'success'
             } catch (Exception e){
