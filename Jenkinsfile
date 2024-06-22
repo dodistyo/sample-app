@@ -25,7 +25,7 @@ pipeline {
           cpu: 300m
           memory: 1Gi
     - name: kaniko
-      image: gcr.io/kaniko-project/executor:v1.6.0-debug
+      image: gcr.io/kaniko-project/executor:v1.23.1-debug
       command:
       - cat
       tty: true'''
@@ -93,7 +93,6 @@ pipeline {
                 /kaniko/executor --dockerfile=`pwd`/Dockerfile \
                 --context=`pwd` \
                 --destination=${dockerTag} \
-                --force \
                 --verbosity info
                 """
               // End of custom command
