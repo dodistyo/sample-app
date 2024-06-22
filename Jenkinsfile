@@ -29,11 +29,25 @@ pipeline {
       command:
       - cat
       tty: true
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: 200m
+          memory: 512Gi
     - name: crane
       image: gcr.io/go-containerregistry/crane:ea19b579661d99bc753c92e93730b8aab6ecd31b
       command:
       - cat
-      tty: true'''
+      tty: true
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: 200m
+          memory: 512Gi'''
     }
   }
   options {
