@@ -93,6 +93,7 @@ pipeline {
                 /kaniko/executor --dockerfile=`pwd`/Dockerfile \
                 --context=`pwd` \
                 --destination=${dockerTag} \
+                --force \
                 --verbosity info
                 """
               // End of custom command
