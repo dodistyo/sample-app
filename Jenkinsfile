@@ -90,10 +90,10 @@ pipeline {
                 // Build Docker image and tag it
               def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
              sh """
-                /kaniko/executor --dockerfile=Dockerfile \
+                /kaniko/executor --dockerfile=`pwd`/Dockerfile \
                 --context=dir://`pwd` \
                 --destination=${dockerTag} \
-                --buildvcs=false
+                --verbosity info
                 """
               // End of custom command
               updateGitlabCommitStatus name: 'build', state: 'success'
