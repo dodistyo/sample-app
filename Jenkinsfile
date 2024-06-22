@@ -10,10 +10,6 @@ pipeline {
       operator: "Equal"
       value: "runner"
       effect: "NoSchedule"
-    volumes:
-    - name: docker-socket
-      hostPath:
-        path: /var/run/docker.sock  # Mount Docker socket from host
     containers:
     - name: kaniko
       image: gcr.io/kaniko-project/executor:v1.23.1-debug
@@ -66,6 +62,7 @@ pipeline {
               sh 'gcloud auth list'
               sh 'pwd'
               sh 'ls'
+              sh "gcloud auth configure-docker asia-southeast2-docker.pkg.dev"
               // End of custom command
             } catch (Exception e){
               throw e
@@ -101,6 +98,8 @@ pipeline {
                 /kaniko/executor --dockerfile=Dockerfile \
                 --context=`pwd` \
                 --destination=${dockerTag}
+                --no-push
+                --tar-path ${IMAGE_NAME}-${version}.tar
                 """
               // End of custom command
               updateGitlabCommitStatus name: 'build', state: 'success'
