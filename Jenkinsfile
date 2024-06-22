@@ -233,16 +233,16 @@ pipeline {
             try {
               // Custom command here: 
               if (!env.BUILD_STAGE_EXECUTED.toBoolean()) {
-                updateGitlabCommitStatus name: 'build', state: 'skipped'
+                updateGitlabCommitStatus name: 'build', state: 'running'
               }
               if (!env.TEST_STAGE_EXECUTED.toBoolean()) {
-                updateGitlabCommitStatus name: 'test', state: 'skipped'
+                updateGitlabCommitStatus name: 'test', state: 'running'
               }
               if (!env.PUSH_STAGE_EXECUTED.toBoolean()) {
-                updateGitlabCommitStatus name: 'push', state: 'skipped'
+                updateGitlabCommitStatus name: 'push', state: 'running'
               }
               if (!env.DEPLOY_STAGE_EXECUTED.toBoolean()) {
-                updateGitlabCommitStatus name: 'deploy', state: 'skipped'
+                updateGitlabCommitStatus name: 'deploy', state: 'running'
               }
               // End of custom command
             } catch (Exception e){
