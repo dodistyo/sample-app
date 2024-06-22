@@ -45,12 +45,6 @@ pipeline {
     SHORT_COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
   }
   // End of update the values
-  // Define the branches you want to trigger this pipeline on
-    triggers {
-        // Trigger on push events to these branches
-        pollSCM branches: [[name: 'main'], [name: 'development'], [name: 'release/*']]
-    }
-
   stages {
     stage('prerun') {
       steps {
@@ -73,6 +67,12 @@ pipeline {
       }
     }
     stage('build') {
+      // Conditional branch
+      when {
+        expression {
+          env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'development' || env.BRANCH_NAME.startsWith('release/')
+        }
+      }
       steps {
         container('jenkins-standard-agent') {
           updateGitlabCommitStatus name: 'build', state: 'running'
@@ -108,6 +108,12 @@ pipeline {
       }
     }
     stage('test') {
+      // Conditional branch
+      when {
+        expression {
+          env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'development' || env.BRANCH_NAME.startsWith('release/')
+        }
+      }
       steps {
         container('jenkins-standard-agent') {
           updateGitlabCommitStatus name: 'test', state: 'running'
@@ -126,6 +132,12 @@ pipeline {
       }
     }
     stage('push') {
+      // Conditional branch
+      when {
+        expression {
+          env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'development' || env.BRANCH_NAME.startsWith('release/')
+        }
+      }
       steps {
         container('jenkins-standard-agent') {
           updateGitlabCommitStatus name: 'push', state: 'running'
@@ -162,9 +174,10 @@ pipeline {
       }
     }
     stage('deploy') {
+      // Conditional branch
       when {
         expression {
-          env.BRANCH_NAME == 'development' || env.BRANCH_NAME == 'main'
+          env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'development'
         }
       }
       steps {
