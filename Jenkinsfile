@@ -91,7 +91,7 @@ pipeline {
               def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
              sh """
                 /kaniko/executor --dockerfile=Dockerfile \
-                --context=`pwd` \
+                --context=dir://`pwd` \
                 --destination=${dockerTag} \
                 """
               // End of custom command
