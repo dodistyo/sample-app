@@ -23,7 +23,17 @@ pipeline {
           memory: 512Mi
         limits:
           cpu: 300m
-          memory: 1Gi'''
+          memory: 1Gi
+    - name: kaniko
+      image: gcr.io/kaniko-project/executor:v1.23.1-debug
+      command:
+      - cat
+      tty: true
+    - name: crane
+      image: gcr.io/go-containerregistry/crane:ea19b579661d99bc753c92e93730b8aab6ecd31b
+      command:
+      - cat
+      tty: true'''
     }
   }
   options {
