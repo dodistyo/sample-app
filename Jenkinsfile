@@ -191,16 +191,6 @@ pipeline {
           }
         }
       }
-      post {
-        always {
-          script {
-            sh 'echo ${currentBuild.currentResult}'
-            if (currentBuild.currentResult == 'NOT_BUILT') {
-              updateGitlabCommitStatus name: 'deploy', state: 'skipped'
-            }
-          }
-        }
-      }
     }
   }
 }
