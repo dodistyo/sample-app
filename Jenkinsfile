@@ -171,10 +171,9 @@ pipeline {
     }
     stage('deploy') {
       when {
-          anyOf {
-              branch 'main'
-              branch 'development'
-          }
+        expression {
+          env.BRANCH_NAME == 'develop' || env.BRANCH_NAME == 'main'
+        }
       }
       steps {
         container('jenkins-standard-agent') {
