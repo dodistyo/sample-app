@@ -15,15 +15,25 @@ pipeline {
       hostPath:
         path: /var/run/docker.sock  # Mount Docker socket from host
     containers:
+    - name: kaniko
+      image: gcr.io/kaniko-project/executor:v1.23.1-debug
+      command:
+      - cat
+      tty: true
+      volumeMounts:
+      - name: kaniko-secret
+        mountPath: /kaniko/.docker
+    - name: crane
+      image: gcr.io/go-containerregistry/crane:ea19b579661d99bc753c92e93730b8aab6ecd31b
+      command:
+      - cat
+      tty: true
     - name: jenkins-standard-agent
       image: asia-southeast2-docker.pkg.dev/medinesia-dev/devops/jenkins-agent:latest
       imagePullPolicy: Always
       command:
       - cat
       tty: true
-      volumeMounts:
-      - name: docker-socket
-        mountPath: /var/run/docker.sock
       resources:
         requests:
           cpu: 100m
@@ -68,14 +78,8 @@ pipeline {
       }
     }
     stage('build') {
-      // Conditional branch
-      when {
-        expression {
-          env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'development' || env.BRANCH_NAME.startsWith('release/')
-        }
-      }
       steps {
-        container('jenkins-standard-agent') {
+        container('kaniko') {
           updateGitlabCommitStatus name: 'build', state: 'running'
           script {
             try {
@@ -96,8 +100,11 @@ pipeline {
               // End of setting image tag
                 // Build Docker image and tag it
               def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
-              sh "docker build -t ${dockerTag} ."
-              sh 'echo "Building..."; sleep 5; echo "Build finished!"'
+             sh """
+                /kaniko/executor --dockerfile=Dockerfile \
+                --context=`pwd` \
+                --destination=${dockerTag}
+                """
               // End of custom command
               updateGitlabCommitStatus name: 'build', state: 'success'
             } catch (Exception e){
@@ -116,12 +123,6 @@ pipeline {
       }
     }
     stage('test') {
-      // Conditional branch
-      when {
-        expression {
-          env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'development' || env.BRANCH_NAME.startsWith('release/')
-        }
-      }
       steps {
         container('jenkins-standard-agent') {
           updateGitlabCommitStatus name: 'test', state: 'running'
@@ -147,14 +148,8 @@ pipeline {
       }
     }
     stage('push') {
-      // Conditional branch
-      when {
-        expression {
-          env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'development' || env.BRANCH_NAME.startsWith('release/')
-        }
-      }
       steps {
-        container('jenkins-standard-agent') {
+        container('crane') {
           updateGitlabCommitStatus name: 'push', state: 'running'
           script {
             try {
@@ -175,8 +170,9 @@ pipeline {
               // End of setting image tag
                 // Build Docker image and tag it
               def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
-              sh "gcloud auth configure-docker asia-southeast2-docker.pkg.dev"
-              sh "docker push ${dockerTag}"
+              sh """
+                 crane push ${dockerTag}
+                 """
               sh 'echo "Pushing..."; sleep 5; echo "Push finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'push', state: 'success'
