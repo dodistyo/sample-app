@@ -25,7 +25,7 @@ pipeline {
           cpu: 300m
           memory: 1Gi
     - name: kaniko
-      image: gcr.io/kaniko-project/executor:v1.23.1-debug
+      image: gcr.io/kaniko-project/executor:v1.6.0-debug
       command:
       - cat
       tty: true'''
@@ -91,7 +91,7 @@ pipeline {
               def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
              sh """
                 /kaniko/executor --dockerfile=`pwd`/Dockerfile \
-                --context=dir://`pwd` \
+                --context=`pwd` \
                 --destination=${dockerTag} \
                 --verbosity info
                 """
