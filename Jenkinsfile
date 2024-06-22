@@ -11,16 +11,6 @@ pipeline {
       value: "runner"
       effect: "NoSchedule"
     containers:
-    - name: kaniko
-      image: gcr.io/kaniko-project/executor:v1.23.1-debug
-      command:
-      - cat
-      tty: true
-    - name: crane
-      image: gcr.io/go-containerregistry/crane:ea19b579661d99bc753c92e93730b8aab6ecd31b
-      command:
-      - cat
-      tty: true
     - name: jenkins-standard-agent
       image: asia-southeast2-docker.pkg.dev/medinesia-dev/devops/jenkins-agent:latest
       imagePullPolicy: Always
