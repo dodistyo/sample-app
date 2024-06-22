@@ -20,9 +20,6 @@ pipeline {
       command:
       - cat
       tty: true
-      volumeMounts:
-      - name: kaniko-secret
-        mountPath: /kaniko/.docker
     - name: crane
       image: gcr.io/go-containerregistry/crane:ea19b579661d99bc753c92e93730b8aab6ecd31b
       command:
