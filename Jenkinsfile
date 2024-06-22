@@ -158,10 +158,7 @@ pipeline {
     }
     stage('deploy') {
       when {
-          not {
-              branch 'release/*' // Exclude branches starting with 'release/'
-          }
-          allOf {
+          anyOf {
               branch 'main'
               branch 'development'
           }
