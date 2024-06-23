@@ -59,7 +59,7 @@ pipeline {
   }
   options {
     gitLabConnection('gitlab-connection-ihc')
-    // gitlabBuilds(builds: ['build', 'test', 'push', 'deploy'])
+    gitlabBuilds(builds: ['build', 'test', 'push', 'deploy'])
   }
 
   // Stages status

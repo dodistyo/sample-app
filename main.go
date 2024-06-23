@@ -36,5 +36,11 @@ func main() {
 		})
 	})
 
+	r.GET("/version", func(c *gin.Context) {
+		c.JSON(200, gin.H{
+			"version": "1.0.0",
+		})
+	})
+
 	r.Run()
 }
