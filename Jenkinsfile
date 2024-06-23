@@ -184,7 +184,7 @@ pipeline {
               } else if (env.BRANCH_NAME.startsWith('release/')){
                 sh """
                   source /shared-volume/shared.env && \
-                  krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${VERSION_NUMBER}
+                  krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:$VERSION_NUMBER
                   """
               } else {
                 sh """
