@@ -59,7 +59,7 @@ pipeline {
   }
   options {
     gitLabConnection('gitlab-connection-ihc')
-    gitlabBuilds(builds: ['build', 'test', 'push', 'deploy'])
+    // gitlabBuilds(builds: ['build', 'test', 'push', 'deploy'])
   }
 
   // Stages status
@@ -76,11 +76,14 @@ pipeline {
             try {
               // Setting image tag
               // Get branch name
+              // Get branch name
               def branchName = env.BRANCH_NAME
               // Extract version number from branch name
-              def versionNumber = branchName =~ /release\/(.+)/ ? branchName[0][1] : 'Unknown'
-              echo "Version number extracted from branch name: ${versionNumber}"
-              // End of setting image tag
+              def versionNumber = 'unknown'
+              // Check if branch name starts with 'release/'
+              if (branchName.startsWith('release/')) {
+                versionNumber = branchName.split('/').last()
+              }
               // Custom command here: 
               sh '''
                 echo 'DOCKER_REGISTRY=${DOCKER_REGISTRY}' >> /shared-volume/shared.env
@@ -116,15 +119,13 @@ pipeline {
                 """
               // End of custom command
             } catch (Exception e){
+              updateGitlabCommitStatus name: 'build', state: 'failed'
               throw e
             }
           }
         }
       }
       post {
-        failure {
-          updateGitlabCommitStatus name: 'build', state: 'failed'
-        }
         success {
           updateGitlabCommitStatus name: 'build', state: 'success'
         }
@@ -143,15 +144,13 @@ pipeline {
               sh 'echo "Test finished!"'
               // End of custom command
             } catch (Exception e){
+              updateGitlabCommitStatus name: 'test', state: 'failed'
               throw e
             }
           }
         }
       }
       post {
-        failure {
-          updateGitlabCommitStatus name: 'test', state: 'failed'
-        }
         success {
           updateGitlabCommitStatus name: 'test', state: 'success'
         }
@@ -185,15 +184,13 @@ pipeline {
               sh 'echo "Push finished!"'
               // End of custom command
             } catch (Exception e){
+              updateGitlabCommitStatus name: 'push', state: 'failed'
               throw e
             }
           }
         }
       }
       post {
-        failure {
-          updateGitlabCommitStatus name: 'push', state: 'failed'
-        }
         success {
           updateGitlabCommitStatus name: 'push', state: 'success'
         }
@@ -228,15 +225,13 @@ pipeline {
               }
               // End of custom command
             } catch (Exception e){
+              updateGitlabCommitStatus name: 'deploy', state: 'failed'
               throw e
             }
           }
         }
       }
       post {
-        failure {
-          updateGitlabCommitStatus name: 'deploy', state: 'failed'
-        }
         success {
           updateGitlabCommitStatus name: 'deploy', state: 'success'
         }
