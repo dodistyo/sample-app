@@ -221,9 +221,18 @@ pipeline {
           updateGitlabCommitStatus name: 'deploy', state: 'running'
           script {
             try {
-              
+              if (env.BRANCH_NAME == 'main'){
+                sh 'echo "Deploying..."; sleep 5; echo "Deploy finished!"'
+              } else if (env.BRANCH_NAME == 'development'){
+                sh '''
+                  source /shared-volume/shared.env && \
+                  gcloud container clusters get-credentials medinesia-dev --zone asia-southeast2-c --project medinesia-dev && \
+                  kubectl set image deployment/sample-app sample=sample:${SHORT_COMMIT_HASH} -n sample
+                '''
+              }else{
+                sh 'echo "Do something else!"'
+              }
               // Custom command here:
-              sh 'echo "Deploying..."; sleep 5; echo "Deploy finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'deploy', state: 'success'
             } catch (Exception e){
