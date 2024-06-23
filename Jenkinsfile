@@ -76,16 +76,23 @@ pipeline {
             try {
               // Setting image tag
               // Get branch name
-              // Get branch name
-              def branchName = env.BRANCH_NAME
-              // Extract version number from branch name
+             // Ensure BRANCH_NAME is available
+              def branchName = env.BRANCH_NAME ?: 'unknown'
+              echo "Branch Name: ${branchName}"
+              
+              // Initialize version number
               def versionNumber = 'unknown'
-              sh 'echo ${BRANCH_NAME}'
+              
+              // Print BRANCH_NAME for debugging
+              sh 'echo "BRANCH_NAME: ${BRANCH_NAME}"'
+              
               // Check if branch name starts with 'release/'
-              if (env.BRANCH_NAME != null && env.BRANCH_NAME.startsWith('release/')) {
-                versionNumber = env.BRANCH_NAME.split('/').last()
-                sh 'echo heree ${versionNumber}'
+              if (branchName.startsWith('release/')) {
+                  versionNumber = branchName.split('/').last()
               }
+              
+              // Print version number
+              echo "Version Number: ${versionNumber}"
               // Custom command here: 
               sh '''
                 echo 'DOCKER_REGISTRY=${DOCKER_REGISTRY}' >> /shared-volume/shared.env
