@@ -93,16 +93,15 @@ pipeline {
               // Print version number
               echo "Version Number: ${versionNumber}"
               // Custom command here: 
-              sh '''
-                echo "BRANCH_NAME: ${branchName}"
+              sh """
                 echo 'DOCKER_REGISTRY=${DOCKER_REGISTRY}' >> /shared-volume/shared.env
                 echo 'IMAGE_NAME=${IMAGE_NAME}' >> /shared-volume/shared.env
                 echo 'SHORT_COMMIT_HASH=${SHORT_COMMIT_HASH}' >> /shared-volume/shared.env
                 echo 'VERSION_NUMBER=${versionNumber}' >> /shared-volume/shared.env
-              '''
-              sh 'gcloud auth list'
-              sh 'pwd'
-              sh 'ls'
+              """
+              sh "gcloud auth list"
+              sh "pwd"
+              sh "ls"
               sh "gcloud auth configure-docker asia-southeast2-docker.pkg.dev"
               // End of custom command
             } catch (Exception e){
@@ -177,18 +176,18 @@ pipeline {
               // Custom command here: 
                 // Build Docker image and tag it
               if (env.BRANCH_NAME == 'main'){
-                sh '''
+                sh """
                   source /shared-volume/shared.env && \
                   krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${SHORT_COMMIT_HASH}
                   krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:latest
-                '''
+                """
               } else if (env.BRANCH_NAME.startsWith('release/')){
                 sh 'krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${VERSION_NUMBER}'
               } else {
-                sh '''
+                sh """
                   source /shared-volume/shared.env && \
                   krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${SHORT_COMMIT_HASH}
-                '''
+                """
               }
               sh 'echo "Push finished!"'
               // End of custom command
@@ -224,11 +223,11 @@ pipeline {
               if (env.BRANCH_NAME == 'main'){
                 sh 'echo "Deploying..."; sleep 5; echo "Deploy finished!"'
               } else if (env.BRANCH_NAME == 'development'){
-                sh '''
+                sh """
                   source /shared-volume/shared.env && \
                   gcloud container clusters get-credentials medinesia-dev --zone asia-southeast2-c --project medinesia-dev && \
                   kubectl set image deployment/sample-app sample=${DOCKER_REGISTRY}/${IMAGE_NAME}:${SHORT_COMMIT_HASH} -n sample
-                '''
+                """
               }else{
                 sh 'echo "Do something else!"'
               }
