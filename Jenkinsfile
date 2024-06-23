@@ -82,8 +82,8 @@ pipeline {
               def versionNumber = 'unknown'
               sh 'echo ${BRANCH_NAME}'
               // Check if branch name starts with 'release/'
-              if (branchName != null && branchName.startsWith('release/')) {
-                versionNumber = branchName.split('/').last()
+              if (env.BRANCH_NAME != null && env.BRANCH_NAME.startsWith('release/')) {
+                versionNumber = env.BRANCH_NAME.split('/').last()
                 sh 'echo heree ${versionNumber}'
               }
               // Custom command here: 
