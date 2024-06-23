@@ -94,7 +94,7 @@ pipeline {
           script {
             try {
               // Setup shared env for containers
-              def envFile = readFile 'env-vars.txt'
+              def envFile = readFile '/shared-volume/shared.env'
               envFile.readLines().each { line ->
                   def (key, value) = line.tokenize('=')
                   env."${key}" = "${value}"
@@ -147,7 +147,7 @@ pipeline {
           script {
             try {
               // Setup shared env for containers
-              def envFile = readFile 'env-vars.txt'
+              def envFile = readFile '/shared-volume/shared.env'
               envFile.readLines().each { line ->
                   def (key, value) = line.tokenize('=')
                   env."${key}" = "${value}"
@@ -178,7 +178,7 @@ pipeline {
           script {
             try {
               // Setup shared env for containers
-              def envFile = readFile 'env-vars.txt'
+              def envFile = readFile '/shared-volume/shared.env'
               envFile.readLines().each { line ->
                   def (key, value) = line.tokenize('=')
                   env."${key}" = "${value}"
@@ -238,7 +238,7 @@ pipeline {
           script {
             try {
               // Setup shared env for containers
-              def envFile = readFile 'env-vars.txt'
+              def envFile = readFile '/shared-volume/shared.env'
               envFile.readLines().each { line ->
                   def (key, value) = line.tokenize('=')
                   env."${key}" = "${value}"
@@ -268,7 +268,7 @@ pipeline {
           script {
             try {
               // Setup shared env for containers
-              def envFile = readFile 'env-vars.txt'
+              def envFile = readFile '/shared-volume/shared.env'
               envFile.readLines().each { line ->
                   def (key, value) = line.tokenize('=')
                   env."${key}" = "${value}"
