@@ -75,25 +75,18 @@ pipeline {
           script {
             try {
               // Setting image tag
-              // Extract branch name
-              def version = '${SHORT_COMMIT_HASH}'
+              // Get branch name
               def branchName = env.BRANCH_NAME
-              if (branchName.startsWith('release/')){
-                // Extract version after 'release/' prefix
-                version = branchName =~ /^release\/(.*)$/
-                if (version.size() > 0) {
-                    version = version[0][1]
-                } else {
-                    version = 'unknown'
-                }
-              }
+              // Extract version number from branch name
+              def versionNumber = branchName =~ /release\/(.+)/ ? branchName[0][1] : 'Unknown'
+              echo "Version number extracted from branch name: ${versionNumber}"
               // End of setting image tag
               // Custom command here: 
               sh '''
                 echo 'DOCKER_REGISTRY=${DOCKER_REGISTRY}' >> /shared-volume/shared.env
                 echo 'IMAGE_NAME=${IMAGE_NAME}' >> /shared-volume/shared.env
                 echo 'SHORT_COMMIT_HASH=${SHORT_COMMIT_HASH}' >> /shared-volume/shared.env
-                echo 'VERSION=${version}' >> /shared-volume/shared.env
+                echo 'VERSION=${versionNumber}' >> /shared-volume/shared.env
               '''
               sh 'gcloud auth list'
               sh 'pwd'
