@@ -34,6 +34,12 @@ pipeline {
       command:
       - cat
       tty: true'''
+      envVars '''
+      - name: DOCKER_REGISTRY
+        value: "asia-southeast2-docker.pkg.dev/medinesia-dev/devops"
+      - name: IMAGE_NAME
+        value: "sample"
+      '''
     }
   }
   options {
@@ -41,17 +47,13 @@ pipeline {
     gitlabBuilds(builds: ['build', 'test', 'push', 'deploy'])
   }
 
-  // Update the values
+  // Stages status
   environment {
-    DOCKER_REGISTRY = 'asia-southeast2-docker.pkg.dev/medinesia-dev/devops'
-    IMAGE_NAME = 'sample'
-    SHORT_COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
     BUILD_STAGE_EXECUTED = false
     TEST_STAGE_EXECUTED = false
     PUSH_STAGE_EXECUTED = false
     DEPLOY_STAGE_EXECUTED = false
   }
-  // End of update the values
   stages {
     stage('prerun') {
       steps {
@@ -59,6 +61,8 @@ pipeline {
           script {
             try {
               // Custom command here: 
+              def shortCommitHash = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
+              sh 'echo "SHORT_COMMIT_HASH=${shortCommitHash}" > shared.env'
               sh 'gcloud auth list'
               sh 'pwd'
               sh 'ls'
@@ -77,10 +81,11 @@ pipeline {
           updateGitlabCommitStatus name: 'build', state: 'running'
           script {
             try {
+              sh 'source shared.env'
               // Custom command here: 
               // Setting image tag
                 // Extract branch name
-              def version = '${env.SHORT_COMMIT_HASH}'
+              def version = '${SHORT_COMMIT_HASH}'
               def branchName = env.BRANCH_NAME
               if (branchName != null && branchName.startsWith('release/')){
                 // Extract version after 'release/' prefix
@@ -93,7 +98,7 @@ pipeline {
               }
               // End of setting image tag
                 // Build Docker image and tag it
-              def dockerTag = "${env.DOCKER_REGISTRY}/${env.IMAGE_NAME}:${version}"
+              def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
              sh """
                 /kaniko/executor --dockerfile=`pwd`/Dockerfile \
                 --context=`pwd` \
@@ -124,6 +129,7 @@ pipeline {
           updateGitlabCommitStatus name: 'test', state: 'running'
           script {
             try {
+              sh 'source shared.env'
               // Custom command here: 
               sh 'echo "Testing..."; sleep 5; echo "Test finished!"'
               // End of custom command
@@ -149,10 +155,11 @@ pipeline {
           updateGitlabCommitStatus name: 'push', state: 'running'
           script {
             try {
+              sh 'source shared.env'
               // Custom command here: 
               // Setting image tag
                 // Extract branch name
-              def version = '${env.SHORT_COMMIT_HASH}'
+              def version = '${SHORT_COMMIT_HASH}'
               def branchName = env.BRANCH_NAME
               if (branchName != null && branchName.startsWith('release/')){
                 // Extract version after 'release/' prefix
@@ -165,7 +172,7 @@ pipeline {
               }
               // End of setting image tag
                 // Build Docker image and tag it
-              def dockerTag = "${env.DOCKER_REGISTRY}/${env.IMAGE_NAME}:${version}"
+              def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
               if (branchName == 'main'){
                 sh 'krane tag image.tar ${dockerTag} latest'
                 sh 'krane push ${DOCKER_REGISTRY}/${IMAGE_NAME}:latest'
@@ -203,6 +210,7 @@ pipeline {
           updateGitlabCommitStatus name: 'deploy', state: 'running'
           script {
             try {
+              sh 'source shared.env'
               // Custom command here:
               sh 'echo "Deploying..."; sleep 5; echo "Deploy finished!"'
               // End of custom command
@@ -227,6 +235,7 @@ pipeline {
         container('jenkins-standard-agent') {
           script {
             try {
+              sh 'source shared.env'
               // Custom command here: 
               if (!env.BUILD_STAGE_EXECUTED.toBoolean()) {
                 updateGitlabCommitStatus name: 'build', state: 'canceled'
