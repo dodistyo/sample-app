@@ -256,19 +256,19 @@ pipeline {
           script {
             try {
               
-              // Custom command here: 
-              if (!env.BUILD_STAGE_EXECUTED.toBoolean()) {
-                updateGitlabCommitStatus name: 'build', state: 'canceled'
-              }
-              if (!env.TEST_STAGE_EXECUTED.toBoolean()) {
-                updateGitlabCommitStatus name: 'test', state: 'canceled'
-              }
-              if (!env.PUSH_STAGE_EXECUTED.toBoolean()) {
-                updateGitlabCommitStatus name: 'push', state: 'canceled'
-              }
-              if (!env.DEPLOY_STAGE_EXECUTED.toBoolean()) {
-                updateGitlabCommitStatus name: 'deploy', state: 'canceled'
-              }
+              // // Custom command here: 
+              // if (!env.BUILD_STAGE_EXECUTED.toBoolean()) {
+              //   updateGitlabCommitStatus name: 'build', state: 'canceled'
+              // }
+              // if (!env.TEST_STAGE_EXECUTED.toBoolean()) {
+              //   updateGitlabCommitStatus name: 'test', state: 'canceled'
+              // }
+              // if (!env.PUSH_STAGE_EXECUTED.toBoolean()) {
+              //   updateGitlabCommitStatus name: 'push', state: 'canceled'
+              // }
+              // if (!env.DEPLOY_STAGE_EXECUTED.toBoolean()) {
+              //   updateGitlabCommitStatus name: 'deploy', state: 'canceled'
+              // }
               // End of custom command
             } catch (Exception e){
               throw e
