@@ -78,7 +78,6 @@ pipeline {
               // Get branch name
              // Ensure BRANCH_NAME is available
               def branchName = env.BRANCH_NAME ?: 'unknown'
-              echo "Branch Name: ${branchName}"
               
               // Initialize version number
               def versionNumber = 'unknown'
