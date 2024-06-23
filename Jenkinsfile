@@ -43,6 +43,7 @@ pipeline {
 
   // Stages status
   environment {
+    SHORT_COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
     BUILD_STAGE_EXECUTED = false
     TEST_STAGE_EXECUTED = false
     PUSH_STAGE_EXECUTED = false
@@ -55,12 +56,11 @@ pipeline {
           script {
             try {
               // Custom command here: 
-              def shortCommitHash = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
               sh '''
                 cat << EOF > shared.env
                 DOCKER_REGISTRY=asia-southeast2-docker.pkg.dev/medinesia-dev/devops
                 IMAGE_NAME=sample
-                SHORT_COMMIT_HASH=${shortCommitHash}
+                SHORT_COMMIT_HASH=${SHORT_COMMIT_HASH}
                 EOF
               '''
               sh 'gcloud auth list'
