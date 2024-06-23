@@ -84,7 +84,7 @@ pipeline {
               // Check if branch name starts with 'release/'
               if (branchName != null && branchName.startsWith('release/')) {
                 versionNumber = branchName.split('/').last()
-                sh 'echo heree'
+                sh 'echo heree ${versionNumber}'
               }
               // Custom command here: 
               sh '''
