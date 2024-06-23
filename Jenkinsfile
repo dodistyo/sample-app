@@ -34,12 +34,6 @@ pipeline {
       command:
       - cat
       tty: true'''
-      envVars '''
-      - name: DOCKER_REGISTRY
-        value: "asia-southeast2-docker.pkg.dev/medinesia-dev/devops"
-      - name: IMAGE_NAME
-        value: "sample"
-      '''
     }
   }
   options {
@@ -62,7 +56,13 @@ pipeline {
             try {
               // Custom command here: 
               def shortCommitHash = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
-              sh 'echo "SHORT_COMMIT_HASH=${shortCommitHash}" > shared.env'
+              sh '''
+                cat << EOF > shared.env
+                DOCKER_REGISTRY=asia-southeast2-docker.pkg.dev/medinesia-dev/devops
+                IMAGE_NAME=sample
+                SHORT_COMMIT_HASH=${shortCommitHash}
+                EOF
+              '''
               sh 'gcloud auth list'
               sh 'pwd'
               sh 'ls'
