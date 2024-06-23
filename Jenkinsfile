@@ -90,9 +90,7 @@ pipeline {
               if (branchName.startsWith('release/')) {
                   versionNumber = branchName.split('/').last()
               }
-
-              env.VERSION_NUMBER
-              
+              env.VERSION_NUMBER = versionNumber
               // Print version number
               echo "Version Number: ${versionNumber}"
               // Custom command here: 
@@ -121,7 +119,6 @@ pipeline {
             try {
             updateGitlabCommitStatus name: 'build', state: 'running'
              sh """
-                
                 /kaniko/executor --dockerfile=`pwd`/Dockerfile \
                 --context=`pwd` \
                 --destination=${DOCKER_REGISTRY}/${IMAGE_NAME}:${SHORT_COMMIT_HASH} \
@@ -180,18 +177,15 @@ pipeline {
                 // Build Docker image and tag it
               if (env.BRANCH_NAME == 'main'){
                 sh """
-                  
                   krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${SHORT_COMMIT_HASH}
                   krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:latest
                 """
               } else if (env.BRANCH_NAME.startsWith('release/')){
                 sh """
-                  
                   krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${VERSION_NUMBER}
                   """
               } else {
                 sh """
-                  
                   krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${SHORT_COMMIT_HASH}
                 """
               }
