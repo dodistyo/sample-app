@@ -14,6 +14,9 @@ pipeline {
     - name: jenkins-standard-agent
       image: asia-southeast2-docker.pkg.dev/medinesia-dev/devops/jenkins-agent:latest
       imagePullPolicy: Always
+      volumeMounts:
+      - mountPath: /shared-volume
+        name: shared-volume
       command:
       - cat
       tty: true
@@ -26,14 +29,24 @@ pipeline {
           memory: 1Gi
     - name: kaniko
       image: gcr.io/kaniko-project/executor:v1.23.1-debug
+      volumeMounts:
+      - mountPath: /shared-volume
+        name: shared-volume
       command:
       - cat
       tty: true
     - name: krane
       image: gcr.io/go-containerregistry/krane:debug
+      volumeMounts:
+      - mountPath: /shared-volume
+        name: shared-volume
       command:
       - cat
-      tty: true'''
+      tty: true
+    volumes:
+    - name: shared-volume
+      emptyDir:
+        sizeLimit: 100Mi'''
     }
   }
   options {
@@ -57,7 +70,7 @@ pipeline {
             try {
               // Custom command here: 
               sh '''
-                cat << EOF > shared.env
+                cat << EOF > /shared-volume/shared.env
                 DOCKER_REGISTRY=asia-southeast2-docker.pkg.dev/medinesia-dev/devops
                 IMAGE_NAME=sample
                 SHORT_COMMIT_HASH=${SHORT_COMMIT_HASH}
@@ -81,7 +94,7 @@ pipeline {
           updateGitlabCommitStatus name: 'build', state: 'running'
           script {
             try {
-              sh 'source shared.env'
+              sh 'source /shared-volume/shared.env'
               // Custom command here: 
               // Setting image tag
                 // Extract branch name
@@ -129,7 +142,7 @@ pipeline {
           updateGitlabCommitStatus name: 'test', state: 'running'
           script {
             try {
-              sh 'source shared.env'
+              sh 'source /shared-volume/shared.env'
               // Custom command here: 
               sh 'echo "Testing..."; sleep 5; echo "Test finished!"'
               // End of custom command
@@ -155,7 +168,7 @@ pipeline {
           updateGitlabCommitStatus name: 'push', state: 'running'
           script {
             try {
-              sh 'source shared.env'
+              sh 'source /shared-volume/shared.env'
               // Custom command here: 
               // Setting image tag
                 // Extract branch name
@@ -210,7 +223,7 @@ pipeline {
           updateGitlabCommitStatus name: 'deploy', state: 'running'
           script {
             try {
-              sh 'source shared.env'
+              sh 'source /shared-volume/shared.env'
               // Custom command here:
               sh 'echo "Deploying..."; sleep 5; echo "Deploy finished!"'
               // End of custom command
@@ -235,7 +248,7 @@ pipeline {
         container('jenkins-standard-agent') {
           script {
             try {
-              sh 'source shared.env'
+              sh 'source /shared-volume/shared.env'
               // Custom command here: 
               if (!env.BUILD_STAGE_EXECUTED.toBoolean()) {
                 updateGitlabCommitStatus name: 'build', state: 'canceled'
