@@ -93,7 +93,12 @@ pipeline {
           updateGitlabCommitStatus name: 'build', state: 'running'
           script {
             try {
-              sh 'source /shared-volume/shared.env'
+              // Setup shared env for containers
+              def envFile = readFile 'env-vars.txt'
+              envFile.readLines().each { line ->
+                  def (key, value) = line.tokenize('=')
+                  env."${key}" = "${value}"
+              }
               // Custom command here: 
               // Setting image tag
                 // Extract branch name
@@ -141,7 +146,12 @@ pipeline {
           updateGitlabCommitStatus name: 'test', state: 'running'
           script {
             try {
-              sh 'source /shared-volume/shared.env'
+              // Setup shared env for containers
+              def envFile = readFile 'env-vars.txt'
+              envFile.readLines().each { line ->
+                  def (key, value) = line.tokenize('=')
+                  env."${key}" = "${value}"
+              }
               // Custom command here: 
               sh 'echo "Testing..."; sleep 5; echo "Test finished!"'
               // End of custom command
@@ -167,7 +177,12 @@ pipeline {
           updateGitlabCommitStatus name: 'push', state: 'running'
           script {
             try {
-              sh 'source /shared-volume/shared.env'
+              // Setup shared env for containers
+              def envFile = readFile 'env-vars.txt'
+              envFile.readLines().each { line ->
+                  def (key, value) = line.tokenize('=')
+                  env."${key}" = "${value}"
+              }
               // Custom command here: 
               // Setting image tag
                 // Extract branch name
@@ -222,7 +237,12 @@ pipeline {
           updateGitlabCommitStatus name: 'deploy', state: 'running'
           script {
             try {
-              sh 'source /shared-volume/shared.env'
+              // Setup shared env for containers
+              def envFile = readFile 'env-vars.txt'
+              envFile.readLines().each { line ->
+                  def (key, value) = line.tokenize('=')
+                  env."${key}" = "${value}"
+              }
               // Custom command here:
               sh 'echo "Deploying..."; sleep 5; echo "Deploy finished!"'
               // End of custom command
@@ -247,7 +267,12 @@ pipeline {
         container('jenkins-standard-agent') {
           script {
             try {
-              sh 'source /shared-volume/shared.env'
+              // Setup shared env for containers
+              def envFile = readFile 'env-vars.txt'
+              envFile.readLines().each { line ->
+                  def (key, value) = line.tokenize('=')
+                  env."${key}" = "${value}"
+              }
               // Custom command here: 
               if (!env.BUILD_STAGE_EXECUTED.toBoolean()) {
                 updateGitlabCommitStatus name: 'build', state: 'canceled'
