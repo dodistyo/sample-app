@@ -25,7 +25,12 @@ pipeline {
           cpu: 300m
           memory: 1Gi
     - name: kaniko
-      image: gcr.io/kaniko-project/executor:v1.23.1-debug
+      image: gcr.io/kaniko-project/executor:v1.23.1
+      command:
+      - cat
+      tty: true
+    - name: krane
+      image: gcr.io/go-containerregistry/krane:v0.15.2
       command:
       - cat
       tty: true'''
@@ -93,7 +98,8 @@ pipeline {
                 /kaniko/executor --dockerfile=`pwd`/Dockerfile \
                 --context=`pwd` \
                 --destination=${dockerTag} \
-                --verbosity info
+                --tar-path=image.tar \
+                --no-push
                 """
               // End of custom command
               updateGitlabCommitStatus name: 'build', state: 'success'
@@ -160,6 +166,13 @@ pipeline {
               // End of setting image tag
                 // Build Docker image and tag it
               def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
+              if (branchName == 'main'){
+                sh 'crane tag image.tar ${dockerTag} latest'
+                sh 'crane push ${DOCKER_REGISTRY}/${IMAGE_NAME}:latest'
+              }
+              sh '''
+                crane push image.tar ${dockerTag}
+              '''
               sh 'echo "Pushing..."; sleep 5; echo "Push finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'push', state: 'success'
