@@ -59,7 +59,7 @@ pipeline {
   }
   options {
     gitLabConnection('gitlab-connection-ihc')
-    gitlabBuilds(builds: ['build', 'test', 'push', 'deploy'])
+    // gitlabBuilds(builds: ['build', 'test', 'push', 'deploy'])
   }
 
   // Stages status
@@ -67,10 +67,10 @@ pipeline {
     DOCKER_REGISTRY = 'asia-southeast2-docker.pkg.dev/medinesia-dev/devops'
     IMAGE_NAME = 'sample'
     SHORT_COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
-    BUILD_STAGE_EXECUTED = false
-    TEST_STAGE_EXECUTED = false
-    PUSH_STAGE_EXECUTED = false
-    DEPLOY_STAGE_EXECUTED = false
+    // BUILD_STAGE_EXECUTED = false
+    // TEST_STAGE_EXECUTED = false
+    // PUSH_STAGE_EXECUTED = false
+    // DEPLOY_STAGE_EXECUTED = false
   }
   stages {
     stage('prerun') {
@@ -134,13 +134,13 @@ pipeline {
           }
         }
       }
-      post {
-        success {
-          script{
-            env.BUILD_STAGE_EXECUTED = true
-          }
-        }
-      }
+      // post {
+      //   success {
+      //     script{
+      //       env.BUILD_STAGE_EXECUTED = true
+      //     }
+      //   }
+      // }
     }
     stage('test') {
       steps {
@@ -160,13 +160,13 @@ pipeline {
           }
         }
       }
-      post {
-        success {
-          script{
-            env.TEST_STAGE_EXECUTED = true
-          }
-        }
-      }
+      // post {
+      //   success {
+      //     script{
+      //       env.TEST_STAGE_EXECUTED = true
+      //     }
+      //   }
+      // }
     }
     stage('push') {
       steps {
@@ -201,13 +201,13 @@ pipeline {
           }
         }
       }
-      post {
-        success {
-          script{
-            env.PUSH_STAGE_EXECUTED = true
-          }
-        }
-      }
+      // post {
+      //   success {
+      //     script{
+      //       env.PUSH_STAGE_EXECUTED = true
+      //     }
+      //   }
+      // }
     }
     stage('deploy') {
       // Conditional branch
@@ -242,13 +242,13 @@ pipeline {
           }
         }
       }
-      post {
-        success {
-          script{
-            env.DEPLOY_STAGE_EXECUTED = true
-          }
-        }
-      }
+      // post {
+      //   success {
+      //     script{
+      //       env.DEPLOY_STAGE_EXECUTED = true
+      //     }
+      //   }
+      // }
     }
     stage('postrun') {
       steps {
