@@ -25,12 +25,12 @@ pipeline {
           cpu: 300m
           memory: 1Gi
     - name: kaniko
-      image: gcr.io/kaniko-project/executor:v1.23.1
+      image: gcr.io/kaniko-project/executor:v1.23.1-debug
       command:
       - cat
       tty: true
     - name: krane
-      image: gcr.io/go-containerregistry/krane:v0.15.2
+      image: gcr.io/go-containerregistry/krane:debug
       command:
       - cat
       tty: true'''
