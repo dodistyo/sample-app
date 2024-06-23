@@ -23,7 +23,6 @@ pipeline {
           memory: 256Mi
     - name: kaniko
       image: gcr.io/kaniko-project/executor:v1.23.1-debug
-      volumeMounts:
       command:
       - cat
       tty: true
