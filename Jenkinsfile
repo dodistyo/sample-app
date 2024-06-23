@@ -98,7 +98,7 @@ pipeline {
                 echo 'DOCKER_REGISTRY=${DOCKER_REGISTRY}' >> /shared-volume/shared.env
                 echo 'IMAGE_NAME=${IMAGE_NAME}' >> /shared-volume/shared.env
                 echo 'SHORT_COMMIT_HASH=${SHORT_COMMIT_HASH}' >> /shared-volume/shared.env
-                echo 'VERSION=${versionNumber}' >> /shared-volume/shared.env
+                echo 'VERSION_NUMBER=${versionNumber}' >> /shared-volume/shared.env
               '''
               sh 'gcloud auth list'
               sh 'pwd'
@@ -183,7 +183,7 @@ pipeline {
                   krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:latest
                 '''
               } else if (env.BRANCH_NAME.startsWith('release/')){
-                sh 'krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${VERSION}'
+                sh 'krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${VERSION_NUMBER}'
               } else {
                 sh '''
                   source /shared-volume/shared.env && \
