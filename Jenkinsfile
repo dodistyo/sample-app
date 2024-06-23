@@ -74,7 +74,6 @@ pipeline {
                 echo 'IMAGE_NAME=sample' >> /shared-volume/shared.env
                 echo 'SHORT_COMMIT_HASH=${SHORT_COMMIT_HASH}' >> /shared-volume/shared.env
               '''
-              sh 'cat /shared-volume/shared.env'
               sh 'gcloud auth list'
               sh 'pwd'
               sh 'ls'
@@ -93,6 +92,7 @@ pipeline {
           updateGitlabCommitStatus name: 'build', state: 'running'
           script {
             try {
+              sh 'ls /shared-volume'
               // Setup shared env for containers
               def envFile = readFile '/shared-volume/shared.env'
               envFile.readLines().each { line ->
