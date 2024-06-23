@@ -92,11 +92,14 @@ pipeline {
               
               // Print version number
               echo "Version Number: ${versionNumber}"
-              // Generating ENV: 
-              echo 'DOCKER_REGISTRY=${DOCKER_REGISTRY}' >> /shared-volume/shared.env
-              echo 'IMAGE_NAME=${IMAGE_NAME}' >> /shared-volume/shared.env
-              echo 'SHORT_COMMIT_HASH=${SHORT_COMMIT_HASH}' >> /shared-volume/shared.env
-              echo 'VERSION_NUMBER=${versionNumber}' >> /shared-volume/shared.env
+              // Custom command here: 
+              sh '''
+                echo "BRANCH_NAME: ${branchName}"
+                echo 'DOCKER_REGISTRY=${DOCKER_REGISTRY}' >> /shared-volume/shared.env
+                echo 'IMAGE_NAME=${IMAGE_NAME}' >> /shared-volume/shared.env
+                echo 'SHORT_COMMIT_HASH=${SHORT_COMMIT_HASH}' >> /shared-volume/shared.env
+                echo 'VERSION_NUMBER=${versionNumber}' >> /shared-volume/shared.env
+              '''
               sh 'gcloud auth list'
               sh 'pwd'
               sh 'ls'
