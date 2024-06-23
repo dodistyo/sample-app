@@ -23,10 +23,7 @@ pipeline {
       resources:
         requests:
           cpu: 100m
-          memory: 512Mi
-        limits:
-          cpu: 300m
-          memory: 1Gi
+          memory: 256Mi
     - name: kaniko
       image: gcr.io/kaniko-project/executor:v1.23.1-debug
       volumeMounts:
@@ -35,6 +32,13 @@ pipeline {
       command:
       - cat
       tty: true
+      resources:
+        requests:
+          cpu: 100m
+          memory: 512Mi
+        limits:
+          cpu: 500m
+          memory: 1Gi
     - name: krane
       image: gcr.io/go-containerregistry/krane:debug
       volumeMounts:
@@ -43,6 +47,10 @@ pipeline {
       command:
       - cat
       tty: true
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
     volumes:
     - name: shared-volume
       emptyDir:
@@ -56,6 +64,8 @@ pipeline {
 
   // Stages status
   environment {
+    DOCKER_REGISTRY = 'asia-southeast2-docker.pkg.dev/medinesia-dev/devops'
+    IMAGE_NAME = 'sample'
     SHORT_COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
     BUILD_STAGE_EXECUTED = false
     TEST_STAGE_EXECUTED = false
@@ -68,11 +78,26 @@ pipeline {
         container('jenkins-standard-agent') {
           script {
             try {
+              // Setting image tag
+              // Extract branch name
+              def version = '${SHORT_COMMIT_HASH}'
+              def branchName = env.BRANCH_NAME
+              if (branchName.startsWith('release/')){
+                // Extract version after 'release/' prefix
+                version = branchName =~ /^release\/(.*)$/
+                if (version.size() > 0) {
+                    version = version[0][1]
+                } else {
+                    version = 'unknown'
+                }
+              }
+              // End of setting image tag
               // Custom command here: 
               sh '''
-                echo 'DOCKER_REGISTRY=asia-southeast2-docker.pkg.dev/medinesia-dev/devops' >> /shared-volume/shared.env
-                echo 'IMAGE_NAME=sample' >> /shared-volume/shared.env
+                echo 'DOCKER_REGISTRY=${DOCKER_REGISTRY}' >> /shared-volume/shared.env
+                echo 'IMAGE_NAME=${IMAGE_NAME}' >> /shared-volume/shared.env
                 echo 'SHORT_COMMIT_HASH=${SHORT_COMMIT_HASH}' >> /shared-volume/shared.env
+                echo 'VERSION=${version}' >> /shared-volume/shared.env
               '''
               sh 'gcloud auth list'
               sh 'pwd'
@@ -92,34 +117,11 @@ pipeline {
           updateGitlabCommitStatus name: 'build', state: 'running'
           script {
             try {
-              sh 'ls /shared-volume'
-              // Setup shared env for containers
-              def envFile = readFile '/shared-volume/shared.env'
-              envFile.readLines().each { line ->
-                  def (key, value) = line.tokenize('=')
-                  env."${key}" = "${value}"
-              }
-              // Custom command here: 
-              // Setting image tag
-                // Extract branch name
-              def version = '${SHORT_COMMIT_HASH}'
-              def branchName = env.BRANCH_NAME
-              if (branchName != null && branchName.startsWith('release/')){
-                // Extract version after 'release/' prefix
-                version = branchName =~ /^release\/(.*)$/
-                if (version.size() > 0) {
-                    version = version[0][1]
-                } else {
-                    version = 'unknown'
-                }
-              }
-              // End of setting image tag
-                // Build Docker image and tag it
-              def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
              sh """
+                source /shared-volume/shared.env && \
                 /kaniko/executor --dockerfile=`pwd`/Dockerfile \
                 --context=`pwd` \
-                --destination=${dockerTag} \
+                --destination=${DOCKER_REGISTRY}/${IMAGE_NAME}:${SHORT_COMMIT_HASH} \
                 --tar-path=image.tar \
                 --no-push
                 """
@@ -146,14 +148,9 @@ pipeline {
           updateGitlabCommitStatus name: 'test', state: 'running'
           script {
             try {
-              // Setup shared env for containers
-              def envFile = readFile '/shared-volume/shared.env'
-              envFile.readLines().each { line ->
-                  def (key, value) = line.tokenize('=')
-                  env."${key}" = "${value}"
-              }
+              
               // Custom command here: 
-              sh 'echo "Testing..."; sleep 5; echo "Test finished!"'
+              sh 'echo "Test finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'test', state: 'success'
             } catch (Exception e){
@@ -177,37 +174,24 @@ pipeline {
           updateGitlabCommitStatus name: 'push', state: 'running'
           script {
             try {
-              // Setup shared env for containers
-              def envFile = readFile '/shared-volume/shared.env'
-              envFile.readLines().each { line ->
-                  def (key, value) = line.tokenize('=')
-                  env."${key}" = "${value}"
-              }
+              
               // Custom command here: 
-              // Setting image tag
-                // Extract branch name
-              def version = '${SHORT_COMMIT_HASH}'
-              def branchName = env.BRANCH_NAME
-              if (branchName != null && branchName.startsWith('release/')){
-                // Extract version after 'release/' prefix
-                version = branchName =~ /^release\/(.*)$/
-                if (version.size() > 0) {
-                    version = version[0][1]
-                } else {
-                    version = 'unknown'
-                }
-              }
-              // End of setting image tag
                 // Build Docker image and tag it
-              def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
-              if (branchName == 'main'){
-                sh 'krane tag image.tar ${dockerTag} latest'
-                sh 'krane push ${DOCKER_REGISTRY}/${IMAGE_NAME}:latest'
+              if (env.BRANCH_NAME == 'main'){
+                sh '''
+                  source /shared-volume/shared.env && \
+                  krane tag image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${SHORT_COMMIT_HASH} latest
+                  krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:latest
+                '''
+              } else if (env.BRANCH_NAME.startsWith('release/')){
+                sh 'krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${VERSION}'
+              } else {
+                sh '''
+                  source /shared-volume/shared.env && \
+                  krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${SHORT_COMMIT_HASH}
+                '''
               }
-              sh '''
-                krane push image.tar ${dockerTag}
-              '''
-              sh 'echo "Pushing..."; sleep 5; echo "Push finished!"'
+              sh 'echo "Push finished!"'
               // End of custom command
               updateGitlabCommitStatus name: 'push', state: 'success'
             } catch (Exception e){
@@ -237,12 +221,7 @@ pipeline {
           updateGitlabCommitStatus name: 'deploy', state: 'running'
           script {
             try {
-              // Setup shared env for containers
-              def envFile = readFile '/shared-volume/shared.env'
-              envFile.readLines().each { line ->
-                  def (key, value) = line.tokenize('=')
-                  env."${key}" = "${value}"
-              }
+              
               // Custom command here:
               sh 'echo "Deploying..."; sleep 5; echo "Deploy finished!"'
               // End of custom command
@@ -267,12 +246,7 @@ pipeline {
         container('jenkins-standard-agent') {
           script {
             try {
-              // Setup shared env for containers
-              def envFile = readFile '/shared-volume/shared.env'
-              envFile.readLines().each { line ->
-                  def (key, value) = line.tokenize('=')
-                  env."${key}" = "${value}"
-              }
+              
               // Custom command here: 
               if (!env.BUILD_STAGE_EXECUTED.toBoolean()) {
                 updateGitlabCommitStatus name: 'build', state: 'canceled'
