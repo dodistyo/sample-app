@@ -122,12 +122,21 @@ pipeline {
                 --no-push
                 """
               // End of custom command
-              updateGitlabCommitStatus name: 'build', state: 'success'
             } catch (Exception e){
-              updateGitlabCommitStatus name: 'build', state: 'failed'
               throw e
             }
           }
+        }
+      }
+      post {
+        failure {
+          updateGitlabCommitStatus name: 'build', state: 'failed'
+        }
+        success {
+          updateGitlabCommitStatus name: 'build', state: 'success'
+        }
+        aborted {
+          updateGitlabCommitStatus name: 'build', state: 'canceled'
         }
       }
     }
@@ -140,12 +149,21 @@ pipeline {
               // Custom command here: 
               sh 'echo "Test finished!"'
               // End of custom command
-              updateGitlabCommitStatus name: 'test', state: 'success'
             } catch (Exception e){
-              updateGitlabCommitStatus name: 'test', state: 'failed'
               throw e
             }
           }
+        }
+      }
+      post {
+        failure {
+          updateGitlabCommitStatus name: 'test', state: 'failed'
+        }
+        success {
+          updateGitlabCommitStatus name: 'test', state: 'success'
+        }
+        aborted {
+          updateGitlabCommitStatus name: 'test', state: 'canceled'
         }
       }
     }
@@ -173,12 +191,21 @@ pipeline {
               }
               sh 'echo "Push finished!"'
               // End of custom command
-              updateGitlabCommitStatus name: 'push', state: 'success'
             } catch (Exception e){
-              updateGitlabCommitStatus name: 'push', state: 'failed'
               throw e
             }
           }
+        }
+      }
+      post {
+        failure {
+          updateGitlabCommitStatus name: 'push', state: 'failed'
+        }
+        success {
+          updateGitlabCommitStatus name: 'push', state: 'success'
+        }
+        aborted {
+          updateGitlabCommitStatus name: 'push', state: 'canceled'
         }
       }
     }
@@ -194,6 +221,7 @@ pipeline {
           script {
             try {
               updateGitlabCommitStatus name: 'deploy', state: 'running'
+              // Custom command here:
               if (env.BRANCH_NAME == 'main'){
                 sh 'echo "Deploying..."; sleep 5; echo "Deploy finished!"'
               } else if (env.BRANCH_NAME == 'development'){
@@ -205,14 +233,22 @@ pipeline {
               }else{
                 sh 'echo "Do something else!"'
               }
-              // Custom command here:
               // End of custom command
-              updateGitlabCommitStatus name: 'deploy', state: 'success'
             } catch (Exception e){
-              updateGitlabCommitStatus name: 'deploy', state: 'failed'
               throw e
             }
           }
+        }
+      }
+      post {
+        failure {
+          updateGitlabCommitStatus name: 'deploy', state: 'failed'
+        }
+        success {
+          updateGitlabCommitStatus name: 'deploy', state: 'success'
+        }
+        aborted {
+          updateGitlabCommitStatus name: 'deploy', state: 'canceled'
         }
       }
     }
