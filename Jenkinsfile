@@ -67,6 +67,7 @@ pipeline {
     DOCKER_REGISTRY = 'asia-southeast2-docker.pkg.dev/medinesia-dev/devops'
     IMAGE_NAME = 'sample'
     SHORT_COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
+    VERSION_NUMBER = 'unknown'
   }
   stages {
     stage('prerun') {
@@ -89,6 +90,8 @@ pipeline {
               if (branchName.startsWith('release/')) {
                   versionNumber = branchName.split('/').last()
               }
+
+              env.VERSION_NUMBER
               
               // Print version number
               echo "Version Number: ${versionNumber}"
@@ -118,7 +121,7 @@ pipeline {
             try {
             updateGitlabCommitStatus name: 'build', state: 'running'
              sh """
-                source /shared-volume/shared.env && \
+                
                 /kaniko/executor --dockerfile=`pwd`/Dockerfile \
                 --context=`pwd` \
                 --destination=${DOCKER_REGISTRY}/${IMAGE_NAME}:${SHORT_COMMIT_HASH} \
@@ -177,18 +180,18 @@ pipeline {
                 // Build Docker image and tag it
               if (env.BRANCH_NAME == 'main'){
                 sh """
-                  source /shared-volume/shared.env && \
+                  
                   krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${SHORT_COMMIT_HASH}
                   krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:latest
                 """
               } else if (env.BRANCH_NAME.startsWith('release/')){
                 sh """
-                  source /shared-volume/shared.env && \
-                  krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:$VERSION_NUMBER
+                  
+                  krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${VERSION_NUMBER}
                   """
               } else {
                 sh """
-                  source /shared-volume/shared.env && \
+                  
                   krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${SHORT_COMMIT_HASH}
                 """
               }
@@ -227,7 +230,7 @@ pipeline {
                 sh 'echo "Deploying..."; sleep 5; echo "Deploy finished!"'
               } else if (env.BRANCH_NAME == 'development'){
                 sh """
-                  source /shared-volume/shared.env && \
+                  
                   gcloud container clusters get-credentials medinesia-dev --zone asia-southeast2-c --project medinesia-dev && \
                   kubectl set image deployment/sample-app sample=${DOCKER_REGISTRY}/${IMAGE_NAME}:${SHORT_COMMIT_HASH} -n sample
                 """
