@@ -35,10 +35,10 @@ pipeline {
       resources:
         requests:
           cpu: 100m
-          memory: 6Gi
+          memory: 512Mi
         limits:
           cpu: 500m
-          memory: 8Gi
+          memory: 1Gi
     - name: krane
       image: gcr.io/go-containerregistry/krane:debug
       volumeMounts:
@@ -180,7 +180,7 @@ pipeline {
               if (env.BRANCH_NAME == 'main'){
                 sh '''
                   source /shared-volume/shared.env && \
-                  krane tag image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${SHORT_COMMIT_HASH} latest
+                  krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${SHORT_COMMIT_HASH}
                   krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:latest
                 '''
               } else if (env.BRANCH_NAME.startsWith('release/')){
