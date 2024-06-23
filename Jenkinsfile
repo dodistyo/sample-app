@@ -67,10 +67,6 @@ pipeline {
     DOCKER_REGISTRY = 'asia-southeast2-docker.pkg.dev/medinesia-dev/devops'
     IMAGE_NAME = 'sample'
     SHORT_COMMIT_HASH = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
-    // BUILD_STAGE_EXECUTED = false
-    // TEST_STAGE_EXECUTED = false
-    // PUSH_STAGE_EXECUTED = false
-    // DEPLOY_STAGE_EXECUTED = false
   }
   stages {
     stage('prerun') {
@@ -114,9 +110,9 @@ pipeline {
     stage('build') {
       steps {
         container('kaniko') {
-          updateGitlabCommitStatus name: 'build', state: 'running'
           script {
             try {
+            updateGitlabCommitStatus name: 'build', state: 'running'
              sh """
                 source /shared-volume/shared.env && \
                 /kaniko/executor --dockerfile=`pwd`/Dockerfile \
@@ -134,21 +130,13 @@ pipeline {
           }
         }
       }
-      // post {
-      //   success {
-      //     script{
-      //       env.BUILD_STAGE_EXECUTED = true
-      //     }
-      //   }
-      // }
     }
     stage('test') {
       steps {
         container('jenkins-standard-agent') {
-          updateGitlabCommitStatus name: 'test', state: 'running'
           script {
             try {
-              
+              updateGitlabCommitStatus name: 'test', state: 'running'
               // Custom command here: 
               sh 'echo "Test finished!"'
               // End of custom command
@@ -160,21 +148,13 @@ pipeline {
           }
         }
       }
-      // post {
-      //   success {
-      //     script{
-      //       env.TEST_STAGE_EXECUTED = true
-      //     }
-      //   }
-      // }
     }
     stage('push') {
       steps {
         container('krane') {
-          updateGitlabCommitStatus name: 'push', state: 'running'
           script {
             try {
-              
+              updateGitlabCommitStatus name: 'push', state: 'running'
               // Custom command here: 
                 // Build Docker image and tag it
               if (env.BRANCH_NAME == 'main'){
@@ -201,13 +181,6 @@ pipeline {
           }
         }
       }
-      // post {
-      //   success {
-      //     script{
-      //       env.PUSH_STAGE_EXECUTED = true
-      //     }
-      //   }
-      // }
     }
     stage('deploy') {
       // Conditional branch
@@ -218,9 +191,9 @@ pipeline {
       }
       steps {
         container('jenkins-standard-agent') {
-          updateGitlabCommitStatus name: 'deploy', state: 'running'
           script {
             try {
+              updateGitlabCommitStatus name: 'deploy', state: 'running'
               if (env.BRANCH_NAME == 'main'){
                 sh 'echo "Deploying..."; sleep 5; echo "Deploy finished!"'
               } else if (env.BRANCH_NAME == 'development'){
@@ -237,40 +210,6 @@ pipeline {
               updateGitlabCommitStatus name: 'deploy', state: 'success'
             } catch (Exception e){
               updateGitlabCommitStatus name: 'deploy', state: 'failed'
-              throw e
-            }
-          }
-        }
-      }
-      // post {
-      //   success {
-      //     script{
-      //       env.DEPLOY_STAGE_EXECUTED = true
-      //     }
-      //   }
-      // }
-    }
-    stage('postrun') {
-      steps {
-        container('jenkins-standard-agent') {
-          script {
-            try {
-              
-              // // Custom command here: 
-              // if (!env.BUILD_STAGE_EXECUTED.toBoolean()) {
-              //   updateGitlabCommitStatus name: 'build', state: 'canceled'
-              // }
-              // if (!env.TEST_STAGE_EXECUTED.toBoolean()) {
-              //   updateGitlabCommitStatus name: 'test', state: 'canceled'
-              // }
-              // if (!env.PUSH_STAGE_EXECUTED.toBoolean()) {
-              //   updateGitlabCommitStatus name: 'push', state: 'canceled'
-              // }
-              // if (!env.DEPLOY_STAGE_EXECUTED.toBoolean()) {
-              //   updateGitlabCommitStatus name: 'deploy', state: 'canceled'
-              // }
-              // End of custom command
-            } catch (Exception e){
               throw e
             }
           }
