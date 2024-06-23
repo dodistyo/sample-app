@@ -70,12 +70,11 @@ pipeline {
             try {
               // Custom command here: 
               sh '''
-                cat << EOF > /shared-volume/shared.env
-                DOCKER_REGISTRY=asia-southeast2-docker.pkg.dev/medinesia-dev/devops
-                IMAGE_NAME=sample
-                SHORT_COMMIT_HASH=${SHORT_COMMIT_HASH}
-                EOF
+                echo 'DOCKER_REGISTRY=asia-southeast2-docker.pkg.dev/medinesia-dev/devops' >> /shared-volume/shared.env
+                echo 'IMAGE_NAME=sample' >> /shared-volume/shared.env
+                echo 'SHORT_COMMIT_HASH=${SHORT_COMMIT_HASH}' >> /shared-volume/shared.env
               '''
+              sh 'cat /shared-volume/shared.env'
               sh 'gcloud auth list'
               sh 'pwd'
               sh 'ls'
