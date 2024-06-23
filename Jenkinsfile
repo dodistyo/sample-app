@@ -35,10 +35,10 @@ pipeline {
       resources:
         requests:
           cpu: 100m
-          memory: 512Mi
+          memory: 6Gi
         limits:
           cpu: 500m
-          memory: 1Gi
+          memory: 8Gi
     - name: krane
       image: gcr.io/go-containerregistry/krane:debug
       volumeMounts:
