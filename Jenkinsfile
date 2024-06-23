@@ -80,7 +80,7 @@ pipeline {
               // Custom command here: 
               // Setting image tag
                 // Extract branch name
-              def version = '${SHORT_COMMIT_HASH}'
+              def version = '${env.SHORT_COMMIT_HASH}'
               def branchName = env.BRANCH_NAME
               if (branchName != null && branchName.startsWith('release/')){
                 // Extract version after 'release/' prefix
@@ -93,7 +93,7 @@ pipeline {
               }
               // End of setting image tag
                 // Build Docker image and tag it
-              def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
+              def dockerTag = "${env.DOCKER_REGISTRY}/${env.IMAGE_NAME}:${version}"
              sh """
                 /kaniko/executor --dockerfile=`pwd`/Dockerfile \
                 --context=`pwd` \
@@ -152,7 +152,7 @@ pipeline {
               // Custom command here: 
               // Setting image tag
                 // Extract branch name
-              def version = '${SHORT_COMMIT_HASH}'
+              def version = '${env.SHORT_COMMIT_HASH}'
               def branchName = env.BRANCH_NAME
               if (branchName != null && branchName.startsWith('release/')){
                 // Extract version after 'release/' prefix
@@ -165,7 +165,7 @@ pipeline {
               }
               // End of setting image tag
                 // Build Docker image and tag it
-              def dockerTag = "${DOCKER_REGISTRY}/${IMAGE_NAME}:${version}"
+              def dockerTag = "${env.DOCKER_REGISTRY}/${env.IMAGE_NAME}:${version}"
               if (branchName == 'main'){
                 sh 'krane tag image.tar ${dockerTag} latest'
                 sh 'krane push ${DOCKER_REGISTRY}/${IMAGE_NAME}:latest'
