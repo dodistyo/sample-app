@@ -14,9 +14,6 @@ pipeline {
     - name: jenkins-standard-agent
       image: asia-southeast2-docker.pkg.dev/medinesia-dev/devops/jenkins-agent:latest
       imagePullPolicy: Always
-      volumeMounts:
-      - mountPath: /shared-volume
-        name: shared-volume
       command:
       - cat
       tty: true
@@ -27,8 +24,6 @@ pipeline {
     - name: kaniko
       image: gcr.io/kaniko-project/executor:v1.23.1-debug
       volumeMounts:
-      - mountPath: /shared-volume
-        name: shared-volume
       command:
       - cat
       tty: true
@@ -41,20 +36,13 @@ pipeline {
           memory: 1Gi
     - name: krane
       image: gcr.io/go-containerregistry/krane:debug
-      volumeMounts:
-      - mountPath: /shared-volume
-        name: shared-volume
       command:
       - cat
       tty: true
       resources:
         requests:
           cpu: 100m
-          memory: 256Mi
-    volumes:
-    - name: shared-volume
-      emptyDir:
-        sizeLimit: 100Mi'''
+          memory: 256Mi'''
     }
   }
   options {
@@ -75,31 +63,6 @@ pipeline {
         container('jenkins-standard-agent') {
           script {
             try {
-              // Setting image tag
-              // Get branch name
-             // Ensure BRANCH_NAME is available
-              def branchName = env.BRANCH_NAME ?: 'unknown'
-              
-              // Initialize version number
-              def versionNumber = 'unknown'
-              
-              // Print BRANCH_NAME for debugging
-              sh 'echo "BRANCH_NAME: ${BRANCH_NAME}"'
-              
-              // Check if branch name starts with 'release/'
-              if (branchName.startsWith('release/')) {
-                  versionNumber = branchName.split('/').last()
-              }
-              env.VERSION_NUMBER = versionNumber
-              // Print version number
-              echo "Version Number: ${versionNumber}"
-              // Custom command here: 
-              sh """
-                echo 'DOCKER_REGISTRY=${DOCKER_REGISTRY}' >> /shared-volume/shared.env
-                echo 'IMAGE_NAME=${IMAGE_NAME}' >> /shared-volume/shared.env
-                echo 'SHORT_COMMIT_HASH=${SHORT_COMMIT_HASH}' >> /shared-volume/shared.env
-                echo 'VERSION_NUMBER=${versionNumber}' >> /shared-volume/shared.env
-              """
               sh "gcloud auth list"
               sh "pwd"
               sh "ls"
@@ -181,8 +144,23 @@ pipeline {
                   krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:latest
                 """
               } else if (env.BRANCH_NAME.startsWith('release/')){
+                // Setting image tag
+                // Get branch name
+                // Ensure BRANCH_NAME is available
+                  def branchName = env.BRANCH_NAME ?: 'unknown'
+          
+                  // Initialize version number
+                  def versionNumber = 'unknown'
+                  // Print BRANCH_NAME for debugging
+                  sh 'echo "BRANCH_NAME: ${BRANCH_NAME}"'
+                  // Check if branch name starts with 'release/'
+                  if (branchName.startsWith('release/')) {
+                      versionNumber = branchName.split('/').last()
+                  }
+                  // Print version number
+                  echo "Version Number: ${versionNumber}"
                 sh """
-                  krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${VERSION_NUMBER}
+                  krane push image.tar ${DOCKER_REGISTRY}/${IMAGE_NAME}:${versionNumber}
                   """
               } else {
                 sh """
