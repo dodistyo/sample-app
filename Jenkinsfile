@@ -46,7 +46,6 @@ pipeline {
   }
   options {
     gitLabConnection('gitlab-connection-ihc')
-    // gitlabBuilds(builds: ['build', 'test', 'push', 'deploy'])
   }
 
   // Stages status
@@ -144,8 +143,6 @@ pipeline {
                 """
               } else if (env.BRANCH_NAME.startsWith('release/')){
                 // Setting image tag
-                // Get branch name
-                // Ensure BRANCH_NAME is available
                   def branchName = env.BRANCH_NAME ?: 'unknown'
           
                   // Initialize version number
@@ -201,7 +198,6 @@ pipeline {
                 sh 'echo "Deploying..."; sleep 5; echo "Deploy finished!"'
               } else if (env.BRANCH_NAME == 'development'){
                 sh """
-                  
                   gcloud container clusters get-credentials medinesia-dev --zone asia-southeast2-c --project medinesia-dev && \
                   kubectl set image deployment/sample-app sample=${DOCKER_REGISTRY}/${IMAGE_NAME}:${SHORT_COMMIT_HASH} -n sample
                 """
