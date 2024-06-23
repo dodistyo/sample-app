@@ -227,7 +227,7 @@ pipeline {
                 sh '''
                   source /shared-volume/shared.env && \
                   gcloud container clusters get-credentials medinesia-dev --zone asia-southeast2-c --project medinesia-dev && \
-                  kubectl set image deployment/sample-app sample=sample:${SHORT_COMMIT_HASH} -n sample
+                  kubectl set image deployment/sample-app sample=${DOCKER_REGISTRY}/${IMAGE_NAME}:${SHORT_COMMIT_HASH} -n sample
                 '''
               }else{
                 sh 'echo "Do something else!"'
