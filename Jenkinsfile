@@ -20,6 +20,9 @@ pipeline {
       resources:
         requests:
           cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 200m
           memory: 256Mi
     - name: kaniko
       image: gcr.io/kaniko-project/executor:v1.23.1-debug
@@ -28,10 +31,10 @@ pipeline {
       tty: true
       resources:
         requests:
-          cpu: 100m
+          cpu: 500m
           memory: 512Mi
         limits:
-          cpu: 500m
+          cpu: 1000m
           memory: 1Gi
     - name: krane
       image: gcr.io/go-containerregistry/krane:debug
@@ -41,7 +44,10 @@ pipeline {
       resources:
         requests:
           cpu: 100m
-          memory: 256Mi'''
+          memory: 256Mi
+        limits:
+          cpu: 200
+          memory: 512Mi'''
     }
   }
   options {
