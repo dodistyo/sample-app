@@ -219,7 +219,6 @@ pipeline {
               throw e
             }
           }
-          input(message: 'Deploy', ok: 'deploy')
         }
       }
       post {
