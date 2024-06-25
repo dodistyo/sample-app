@@ -1,1 +1,1 @@
-Sample service for testing
+Sample backend service for testing
