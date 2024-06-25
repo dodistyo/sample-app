@@ -201,7 +201,10 @@ pipeline {
               updateGitlabCommitStatus name: 'deploy', state: 'running'
               // Custom command here:
               if (env.BRANCH_NAME == 'main'){
-                sh 'echo "Deploying..."; sleep 5; echo "Deploy finished!"'
+                sh """
+                  gcloud container clusters get-credentials medinesia-prod --region asia-southeast2 --project medinesia-prod --impersonate-service-account=jenkins-agent-gsa@medinesia-prod.iam.gserviceaccount.com && \
+                  kubectl get nodes
+                """
               } else if (env.BRANCH_NAME == 'development'){
                 sh """
                   gcloud container clusters get-credentials medinesia-dev --zone asia-southeast2-c --project medinesia-dev && \
@@ -216,6 +219,7 @@ pipeline {
               throw e
             }
           }
+          input(message: 'Deploy', ok: 'deploy')
         }
       }
       post {
