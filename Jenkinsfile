@@ -202,7 +202,8 @@ pipeline {
               // Custom command here:
               if (env.BRANCH_NAME == 'main'){
                 sh """
-                  gcloud container clusters get-credentials medinesia-prod --region asia-southeast2 --project medinesia-prod --impersonate-service-account=jenkins-agent-gsa@medinesia-prod.iam.gserviceaccount.com && \
+                  gcloud auth print-access-token --impersonate-service-account=jenkins-agent-gsa@medinesia-prod.iam.gserviceaccount.com
+                  gcloud container clusters get-credentials medinesia-prod --region asia-southeast2 --project medinesia-prod && \
                   kubectl get nodes
                 """
               } else if (env.BRANCH_NAME == 'development'){
