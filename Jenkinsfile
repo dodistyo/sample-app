@@ -202,7 +202,7 @@ pipeline {
               // Custom command here:
               if (env.BRANCH_NAME == 'main'){
                 sh """
-                  gcloud auth print-access-token --impersonate-service-account=jenkins-agent-gsa@medinesia-prod.iam.gserviceaccount.com
+                  gcloud config set auth/impersonate_service_account jenkins-agent-gsa@medinesia-prod.iam.gserviceaccount.com
                   gcloud container clusters get-credentials medinesia-prod --region asia-southeast2 --project medinesia-prod && \
                   kubectl get nodes
                 """
