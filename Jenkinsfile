@@ -20,10 +20,10 @@ pipeline {
       resources:
         requests:
           cpu: 100m
-          memory: 128Mi
-        limits:
-          cpu: 200m
           memory: 256Mi
+        limits:
+          cpu: 200
+          memory: 512Mi
     - name: kaniko
       image: gcr.io/kaniko-project/executor:v1.23.1-debug
       command:
@@ -44,10 +44,10 @@ pipeline {
       resources:
         requests:
           cpu: 100m
-          memory: 256Mi
+          memory: 128Mi
         limits:
-          cpu: 200
-          memory: 512Mi'''
+          cpu: 200m
+          memory: 256Mi'''
     }
   }
   options {
