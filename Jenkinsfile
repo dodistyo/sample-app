@@ -201,8 +201,8 @@ pipeline {
               updateGitlabCommitStatus name: 'deploy', state: 'running'
               // Custom command here:
               if (env.BRANCH_NAME == 'main'){
+                // gcloud config set auth/impersonate_service_account jenkins-agent-gsa@medinesia-prod.iam.gserviceaccount.com
                 sh """
-                  gcloud config set auth/impersonate_service_account jenkins-agent-gsa@medinesia-prod.iam.gserviceaccount.com
                   gcloud container clusters get-credentials medinesia-prod --region asia-southeast2 --project medinesia-prod && \
                   kubectl get nodes
                 """
