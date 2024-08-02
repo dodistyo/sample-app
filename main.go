@@ -4,6 +4,7 @@ import (
     "github.com/gin-gonic/gin"
 	"math/rand"
 	"time"
+	"net/http"
 )
 func main() {
     fmt.Println("Hello world") //change this string value to test auto reload
@@ -34,6 +35,22 @@ func main() {
 		c.JSON(200, gin.H{
 			"message": "memory load was generated",
 		})
+	})
+
+	r.POST("/send-data", func(c *gin.Context) {
+		var requestData map[string]interface{}
+
+		// Bind JSON from the request body
+		if err := c.BindJSON(&requestData); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+
+		// Add additional property
+		requestData["message"] = "You just send a data"
+
+		// Return the modified JSON
+		c.JSON(http.StatusOK, requestData)
 	})
 
 	r.GET("/version", func(c *gin.Context) {
