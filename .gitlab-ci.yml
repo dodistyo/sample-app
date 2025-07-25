@@ -22,12 +22,25 @@ stages:          # List of stages for jobs, and their order of execution
   - build
   - test
   - deploy
+variables:
+  DOCKER_BUILDKIT: 1
+  BUILDKIT_PROGRESS: plain
+  DOCKER_REGISTRY: asia-southeast2-docker.pkg.dev/medinesia-dev/devops
+  IMAGE_NAME: sample
 
 build-job:       # This job runs in the build stage, which runs first.
   stage: build
+  image: tonistiigi/buildkit:latest
   script:
-    - echo "Compiling the code..."
-    - echo "Compile complete."
+    - |
+      buildctl-daemonless.sh build \
+        --frontend dockerfile.v0 \
+        --local context=$(pwd) \
+        --local dockerfile=$(pwd) \
+        --output type=tar,dest=image.tar \
+        --export-cache type=registry,ref=${DOCKER_REGISTRY}/${IMAGE_NAME}:buildcache,mode=max \
+        --import-cache type=registry,ref=${DOCKER_REGISTRY}/${IMAGE_NAME}:buildcache
+
 
 unit-test-job:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
