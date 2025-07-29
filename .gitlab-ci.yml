@@ -25,16 +25,16 @@ stages:          # List of stages for jobs, and their order of execution
   # - push
   # - deploy
 
-variables:
-  DOCKER_CONFIG_PATH: output/config.json
-  REGISTRY: asia-southeast2-docker.pkg.dev
-  DOCKER_REGISTRY: asia-southeast2-docker.pkg.dev/ihc-dto-corp/devops
-  IMAGE_NAME: sample
-  IMAGE_TAG: latest
-  IMAGE_TAR: ${IMAGE_NAME}.tar
-  IMAGE_OUTPUT: /tmp/${IMAGE_TAR}
-  OCI_DIR: /tmp/oci-layout
-  IMAGE_TAG: latest
+# variables:
+#   DOCKER_CONFIG_PATH: output/config.json
+#   REGISTRY: asia-southeast2-docker.pkg.dev
+#   DOCKER_REGISTRY: asia-southeast2-docker.pkg.dev/ihc-dto-corp/devops
+#   IMAGE_NAME: sample
+#   IMAGE_TAG: latest
+#   IMAGE_TAR: ${IMAGE_NAME}.tar
+#   IMAGE_OUTPUT: /tmp/${IMAGE_TAR}
+#   OCI_DIR: /tmp/oci-layout
+#   IMAGE_TAG: latest
 
 test:   # This job runs in the test stage.
   stage: test    # It only starts when the job in the build stage completes successfully.
@@ -42,9 +42,9 @@ test:   # This job runs in the test stage.
     - echo "Running unit tests... This will take about 60 seconds."
     - sleep 90
     - echo "Code coverage is 90%"
-deploy:      # This job runs in the deploy stage.
-  stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
-  environment: production
-  script:
-    - echo "Deploying application..."
-    - echo "Application successfully deployed."
+# deploy:      # This job runs in the deploy stage.
+#   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
+#   environment: production
+#   script:
+#     - echo "Deploying application..."
+#     - echo "Application successfully deployed."
