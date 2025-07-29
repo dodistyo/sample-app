@@ -43,17 +43,12 @@ test:   # This job runs in the test stage.
     - sleep 10
     - echo "Code coverage is 90%"
 
-build:       # This job runs in the build stage, which runs first.
+build:
   stage: build
   image: asia-southeast2-docker.pkg.dev/ihc-dto-corp/devops/builder:latest
   script:
-    - gcloud auth configure-docker asia-southeast2-docker.pkg.dev --quiet 
-
-    - buildctl build \
-        --frontend=dockerfile.v0 \
-        --local context=. \
-        --local dockerfile=. \
-        --output type=docker,name=${IMAGE_NAME}:${IMAGE_TAG},dest=${IMAGE_OUTPUT}
+    - gcloud auth configure-docker asia-southeast2-docker.pkg.dev --quiet
+    - buildctl build --frontend=dockerfile.v0 --local context=. --local dockerfile=. --output type=oci,dest=${IMAGE_OUTPUT}
   artifacts:
     paths:
       - ${IMAGE_OUTPUT}
@@ -61,22 +56,14 @@ build:       # This job runs in the build stage, which runs first.
 
 push:
   stage: push
-  image: registry.example.com/your/buildkit-gcloud:531.0.0
+  image: asia-southeast2-docker.pkg.dev/ihc-dto-corp/devops/builder:latest
   dependencies:
     - build
   script:
-    # GCP auth
     - gcloud auth configure-docker asia-southeast2-docker.pkg.dev --quiet
-
-    # Extract OCI tar
     - mkdir -p ${OCI_DIR}
-    - tar -xf ${IMAGE_TAR} -C ${OCI_DIR}
-
-    # Push using BuildKit
-    - buildctl build \
-        --frontend=gateway.v0 \
-        --local oci=${OCI_DIR} \
-        --output type=image,name=${IMAGE_NAME}:${IMAGE_TAG},push=true
+    - tar -xf ${IMAGE_OUTPUT} -C ${OCI_DIR}
+    - buildctl build --frontend=gateway.v0 --local oci=${OCI_DIR} --output type=image,name=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG},push=true
 
 deploy:      # This job runs in the deploy stage.
   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
