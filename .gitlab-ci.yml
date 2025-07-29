@@ -47,7 +47,22 @@ build:
   stage: build
   image: asia-southeast2-docker.pkg.dev/ihc-dto-corp/devops/builder:latest
   script:
-    - gcloud auth configure-docker asia-southeast2-docker.pkg.dev --quiet
+    - buildkitd --addr unix:///run/buildkit/buildkitd.sock &
+    - |
+      for i in $(seq 1 20); do
+        if [ -S /run/buildkit/buildkitd.sock ]; then
+          echo "✅ buildkitd is ready"
+          break
+        fi
+        echo "⏳ Waiting for buildkitd..."
+        sleep 0.5
+      done
+
+      # Fail early if socket never appears
+      if [ ! -S /run/buildkit/buildkitd.sock ]; then
+        echo "❌ buildkitd did not start in time"
+        exit 1
+      fi
     - buildctl build --frontend=dockerfile.v0 --local context=. --local dockerfile=. --output type=oci,dest=${IMAGE_OUTPUT}
   artifacts:
     paths:
@@ -61,6 +76,22 @@ push:
     - build
   script:
     - gcloud auth configure-docker asia-southeast2-docker.pkg.dev --quiet
+    - buildkitd --addr unix:///run/buildkit/buildkitd.sock &
+    - |
+      for i in $(seq 1 20); do
+        if [ -S /run/buildkit/buildkitd.sock ]; then
+          echo "✅ buildkitd is ready"
+          break
+        fi
+        echo "⏳ Waiting for buildkitd..."
+        sleep 0.5
+      done
+
+      # Fail early if socket never appears
+      if [ ! -S /run/buildkit/buildkitd.sock ]; then
+        echo "❌ buildkitd did not start in time"
+        exit 1
+      fi
     - mkdir -p ${OCI_DIR}
     - tar -xf ${IMAGE_OUTPUT} -C ${OCI_DIR}
     - buildctl build --frontend=gateway.v0 --local oci=${OCI_DIR} --output type=image,name=${DOCKER_REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG},push=true
