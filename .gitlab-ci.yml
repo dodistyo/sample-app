@@ -3,7 +3,7 @@ default:
     - ihc
 
 stages:
-  - prerun
+  - preparation
   - build
   - test
   - push
@@ -17,8 +17,8 @@ variables:
   IMAGE: $IMAGE_REGISTRY/$IMAGE_NAME
   IMAGE_TAG: latest
 
-.pre:
-  stage: .pre
+preparation:
+  stage: preparation
   image: google/cloud-sdk:alpine
   script:
     - gcloud auth activate-service-account --key-file=service-account.json
@@ -34,7 +34,7 @@ build:
   stage: build
   image: moby/buildkit:rootless
   dependencies:
-    - .pre
+    - preparation
   script:
     - mkdir -p ~/.docker
     - cp output/config.json ~/.docker/config.json
@@ -58,7 +58,7 @@ push:
   stage: push
   image: moby/buildkit:rootless
   dependencies:
-    - prerun
+    - preparation
     - build
   script:
     - mkdir -p ~/.docker
