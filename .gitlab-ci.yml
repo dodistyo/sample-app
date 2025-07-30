@@ -30,24 +30,22 @@ preparation:
     expire_in: 1h
 
 build:
-  stage: build
   image: moby/buildkit:rootless
+  stage: build
   variables:
     BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
   dependencies:
     - preparation
   before_script:
-    - pwd
-    - ls -al .
     - mkdir -p ~/.docker
     - cp output/config.json ~/.docker/config.json
   script:
-    - |
-      buildctl-daemonless.sh build \
-        --frontend dockerfile.v0 \
+    - buildctl-daemonless.sh build \
+        --frontend=dockerfile.v0 \
+        --frontend-opt filename=Dockerfile \
         --local context=. \
         --local dockerfile=. \
-        --output type=oci,dest=output/image.oci
+        --output type=image,name=$IMAGE,push=true
   artifacts:
     paths: [output/image.oci]
     expire_in: 1h
