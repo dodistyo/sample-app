@@ -32,7 +32,8 @@ preparation:
 build:
   stage: build
   image: moby/buildkit:rootless
-  BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
+  variables:
+    BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
   dependencies:
     - preparation
   before_script:
