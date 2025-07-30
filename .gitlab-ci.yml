@@ -35,6 +35,8 @@ build:
   dependencies:
     - preparation
   script:
+    - echo "PWD: $(pwd)"
+    - ls -al .
     - mkdir -p ~/.docker
     - cp output/config.json ~/.docker/config.json
     - buildctl build \
