@@ -18,7 +18,7 @@ variables:
   IMAGE_TAG: latest
 
 .pre:
-  stage: prerun
+  stage: .pre
   image: google/cloud-sdk:alpine
   script:
     - gcloud auth activate-service-account --key-file=service-account.json
@@ -34,7 +34,7 @@ build:
   stage: build
   image: moby/buildkit:rootless
   dependencies:
-    - prerun
+    - .pre
   script:
     - mkdir -p ~/.docker
     - cp output/config.json ~/.docker/config.json
