@@ -21,7 +21,6 @@ preparation:
   stage: preparation
   image: google/cloud-sdk:alpine
   script:
-    - gcloud auth activate-service-account --key-file=service-account.json
     - TOKEN=$(gcloud auth print-access-token)
     - AUTH=$(echo "oauth2accesstoken:$TOKEN" | base64 -w 0)
     - mkdir -p output
