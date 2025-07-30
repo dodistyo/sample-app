@@ -2,7 +2,8 @@ default:
   tags:
     - ihc
 
-stages:          # List of stages for jobs, and their order of execution
+stages:
+  - prerun
   - build
   - test
   - push
@@ -16,7 +17,7 @@ variables:
   IMAGE: $IMAGE_REGISTRY/$IMAGE_NAME
   IMAGE_TAG: latest
 
-prerun:
+.pre:
   stage: prerun
   image: google/cloud-sdk:alpine
   script:
