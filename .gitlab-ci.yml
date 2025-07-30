@@ -40,10 +40,11 @@ build:
     - mkdir -p ~/.docker
     - cp output/config.json ~/.docker/config.json
     - buildctl build \
-        --frontend=dockerfile.v0 \
-        --local context=. \
-        --local dockerfile=. \
-        --output type=oci,dest=output/image.oci
+      --frontend=dockerfile.v0 \
+      --frontend-opt filename=${DOCKERFILE:-Dockerfile} \
+      --local context=. \
+      --local dockerfile=. \
+      --output type=oci,dest=output/image.oci
   artifacts:
     paths: [output/image.oci]
     expire_in: 1h
@@ -66,6 +67,7 @@ push:
     - cp output/config.json ~/.docker/config.json
     - buildctl build \
         --frontend=gateway.v0 \
+        --frontend-opt filename=${DOCKERFILE:-Dockerfile} \
         --local context=. \
         --local dockerfile=. \
         --import-cache type=oci,src=output/image.oci \
