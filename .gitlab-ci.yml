@@ -40,7 +40,6 @@ build:
     - mkdir -p ~/.docker
     - cp output/config.json ~/.docker/config.json
   script:
-    - sleep 300
     - buildctl-daemonless.sh build \
         --frontend=dockerfile.v0 \
         --frontend-opt filename=Dockerfile \
@@ -67,13 +66,13 @@ push:
   script:
     - mkdir -p ~/.docker
     - cp output/config.json ~/.docker/config.json
-    - buildctl build \
-        --frontend=gateway.v0 \
-        --frontend-opt filename=Dockerfile \
-        --local context=. \
-        --local dockerfile=. \
-        --import-cache type=oci,src=output/image.oci \
-        --output type=image,name=$IMAGE_NAME,push=true
+    # - buildctl build \
+    #     --frontend=gateway.v0 \
+    #     --frontend-opt filename=Dockerfile \
+    #     --local context=. \
+    #     --local dockerfile=. \
+    #     --import-cache type=oci,src=output/image.oci \
+    #     --output type=image,name=$IMAGE_NAME,push=true
 
 deploy:      # This job runs in the deploy stage.
   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
