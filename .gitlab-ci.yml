@@ -58,22 +58,22 @@ test:   # This job runs in the test stage.
     - sleep 10
     - echo "Code coverage is 90%"
 
-# push:
-#   stage: push
-#   image: moby/buildkit:rootless
-#   dependencies:
-#     - preparation
-#     - build
-#   script:
-#     - mkdir -p ~/.docker
-#     - cp output/config.json ~/.docker/config.json
-#     - buildctl build \
-#         --frontend=gateway.v0 \
-#         --frontend-opt filename=Dockerfile \
-#         --local context=. \
-#         --local dockerfile=. \
-#         --import-cache type=oci,src=output/image.oci \
-#         --output type=image,name=$IMAGE_NAME,push=true
+push:
+  stage: push
+  image: moby/buildkit:rootless
+  dependencies:
+    - preparation
+    - build
+  script:
+    - mkdir -p ~/.docker
+    - cp output/config.json ~/.docker/config.json
+    - buildctl build \
+        --frontend=gateway.v0 \
+        --frontend-opt filename=Dockerfile \
+        --local context=. \
+        --local dockerfile=. \
+        --import-cache type=oci,src=output/image.oci \
+        --output type=image,name=$IMAGE_NAME,push=true
 
 deploy:      # This job runs in the deploy stage.
   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
