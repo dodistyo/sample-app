@@ -40,7 +40,8 @@ build:
     - buildctl-daemonless.sh build \
         --frontend=dockerfile.v0 \
         --local context=. \
-        --local dockerfile=Dockerfile \
+        --local dockerfile=. \
+        --opt filename=Dockerfile \
         --output type=oci,dest=$IMAGE_NAME-TAG.oci.tar \
         --export-cache type=local,dest=cache
     - tar -C cache -cf cache.tar .
@@ -74,7 +75,8 @@ push:
     - buildctl build \
         --frontend dockerfile.v0 \
         --local context=. \
-        --local dockerfile=Dockerfile \
+        --local dockerfile=. \
+        --opt filename=Dockerfile \
         --import-cache type=local,src=cache \
         --output "type=image,ref=$IMAGE:$TAG"
 
