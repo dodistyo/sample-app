@@ -15,7 +15,7 @@ variables:
   IMAGE_NAME: sample
   IMAGE_CONFIG_FILE: output/config.json
   IMAGE: $IMAGE_REGISTRY/$IMAGE_NAME
-  IMAGE_TAG: latest
+  TAG: latest
 
 preparation:
   stage: preparation
@@ -36,19 +36,18 @@ build:
     BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
   dependencies:
     - preparation
-  before_script:
-    - mkdir -p ~/.docker
-    - cp output/config.json ~/.docker/config.json
   script:
-    - sleep 30
     - buildctl-daemonless.sh build \
         --frontend=dockerfile.v0 \
-        --frontend-opt filename=Dockerfile \
         --local context=. \
         --local dockerfile=. \
-        --output type=image,name=$IMAGE,push=true
+        --output type=oci,dest=$IMAGE_NAME-TAG.oci.tar \
+        --export-cache type=local,dest=cache
+    - tar -C cache -cf cache.tar .
   artifacts:
-    paths: [output/image.oci]
+    paths:
+    - output/$IMAGE_NAME-TAG.oci.tar
+    - cache
     expire_in: 1h
 
 test:   # This job runs in the test stage.
@@ -61,19 +60,23 @@ test:   # This job runs in the test stage.
 push:
   stage: push
   image: moby/buildkit:rootless
+  before_script:
+    - mkdir -p ~/.docker
+    - cp output/config.json ~/.docker/config.json
   dependencies:
     - preparation
     - build
   script:
-    - mkdir -p ~/.docker
-    - cp output/config.json ~/.docker/config.json
+    - echo "Preparing cache from previous build"
+    - mkdir -p cache
+    - tar -xf cache.tar -C cache
+    - echo "Rebuilding (cache-accelerated) and pushing to registry"
     - buildctl build \
-        --frontend=gateway.v0 \
-        --frontend-opt filename=Dockerfile \
+        --frontend dockerfile.v0 \
         --local context=. \
         --local dockerfile=. \
-        --import-cache type=oci,src=output/image.oci \
-        --output type=image,name=$IMAGE_NAME,push=true
+        --import-cache type=local,src=cache \
+        --output "type=image,ref=$IMAGE:$TAG"
 
 deploy:      # This job runs in the deploy stage.
   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
