@@ -40,7 +40,7 @@ build:
     - mkdir -p ~/.docker
     - cp output/config.json ~/.docker/config.json
   script:
-    - sleep 300
+    - sleep 30
     - buildctl-daemonless.sh build \
         --frontend=dockerfile.v0 \
         --frontend-opt filename=Dockerfile \
