@@ -45,8 +45,7 @@ build:
         --local context=. \
         --local dockerfile=. \
         --import-cache type=registry,ref=$BUILD_CACHE \
-        --output type=oci,dest=$IMAGE_NAME-TAG.oci.tar \
-        --cache-to type=registry,ref=$BUILD_CACHE,mode=max
+        --export-cache type=registry,ref=$BUILD_CACHE,mode=max
   artifacts:
     paths:
     - $IMAGE_NAME-TAG.oci.tar
@@ -69,7 +68,6 @@ push:
     - cp config.json ~/.docker/config.json
   dependencies:
     - preparation
-    - build
   script:
     - echo "Rebuilding (cache-accelerated) and pushing to registry"
     - |
