@@ -62,6 +62,8 @@ test:   # This job runs in the test stage.
 push:
   stage: push
   image: moby/buildkit:rootless
+  variables:
+    BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
   before_script:
     - mkdir -p ~/.docker
     - cp config.json ~/.docker/config.json
