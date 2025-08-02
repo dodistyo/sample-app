@@ -48,6 +48,7 @@ build:
         --local context=. \
         --local dockerfile=. \
         --import-cache type=registry,ref=$BUILD_CACHE \
+        --output type=oci,dest=$IMAGE_NAME-TAG.oci.tar \
         --export-cache type=registry,ref=$BUILD_CACHE,mode=max
   artifacts:
     paths:
