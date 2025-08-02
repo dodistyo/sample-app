@@ -16,6 +16,8 @@ variables:
   IMAGE_CONFIG_FILE: config.json
   IMAGE: $IMAGE_REGISTRY/$IMAGE_NAME
   TAG: latest
+   # BuildKit registry cache reference (scoped per branch)
+  BUILD_CACHE: "$IMAGE:cache-${CI_COMMIT_REF_SLUG}"
 
 preparation:
   stage: preparation
@@ -23,7 +25,6 @@ preparation:
   script:
     - TOKEN=$(gcloud auth print-access-token)
     - AUTH=$(echo "oauth2accesstoken:$TOKEN" | base64 -w 0)
-    - mkdir -p output
     - echo "{\"auths\":{\"$REGISTRY\":{\"auth\":\"$AUTH\"}}}" > "$IMAGE_CONFIG_FILE"
   artifacts:
     paths:
@@ -43,13 +44,12 @@ build:
         --frontend=dockerfile.v0 \
         --local context=. \
         --local dockerfile=. \
+        --import-cache type=registry,ref=$BUILD_CACHE \
         --output type=oci,dest=$IMAGE_NAME-TAG.oci.tar \
-        --export-cache type=local,dest=cache
-    - tar -C cache -cf cache.tar .
+        --cache-to type=registry,ref=$BUILD_CACHE,mode=max
   artifacts:
     paths:
     - $IMAGE_NAME-TAG.oci.tar
-    - cache.tar
     expire_in: 1h
 
 test:   # This job runs in the test stage.
@@ -71,16 +71,13 @@ push:
     - preparation
     - build
   script:
-    - echo "Preparing cache from previous build"
-    - mkdir -p cache
-    - tar -xf cache.tar -C cache
     - echo "Rebuilding (cache-accelerated) and pushing to registry"
     - |
       buildctl-daemonless.sh build \
         --frontend dockerfile.v0 \
         --local context=. \
         --local dockerfile=. \
-        --import-cache type=local,src=cache \
+        --import-cache type=registry,ref=$BUILD_CACHE \
         --output "type=image,ref=$IMAGE:$TAG",push=true
 
 deploy:      # This job runs in the deploy stage.
