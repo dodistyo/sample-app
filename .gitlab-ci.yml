@@ -76,7 +76,7 @@ push:
     - tar -xf cache.tar -C cache
     - echo "Rebuilding (cache-accelerated) and pushing to registry"
     - |
-      buildctl build \
+      buildctl-daemonless.sh build \
         --frontend dockerfile.v0 \
         --local context=. \
         --local dockerfile=. \
