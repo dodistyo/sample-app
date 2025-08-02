@@ -13,7 +13,7 @@ variables:
   REGISTRY: asia-southeast2-docker.pkg.dev
   IMAGE_REGISTRY: asia-southeast2-docker.pkg.dev/ihc-dto-corp/devops
   IMAGE_NAME: sample
-  IMAGE_CONFIG_FILE: output/config.json
+  IMAGE_CONFIG_FILE: config.json
   IMAGE: $IMAGE_REGISTRY/$IMAGE_NAME
   TAG: latest
 
@@ -26,7 +26,8 @@ preparation:
     - mkdir -p output
     - echo "{\"auths\":{\"$REGISTRY\":{\"auth\":\"$AUTH\"}}}" > "$IMAGE_CONFIG_FILE"
   artifacts:
-    paths: [output/config.json]
+    paths:
+    - config.json
     expire_in: 1h
 
 build:
@@ -47,8 +48,8 @@ build:
     - tar -C cache -cf cache.tar .
   artifacts:
     paths:
-    - output/$IMAGE_NAME-TAG.oci.tar
-    - cache
+    - $IMAGE_NAME-TAG.oci.tar
+    - cache.tar
     expire_in: 1h
 
 test:   # This job runs in the test stage.
@@ -63,7 +64,7 @@ push:
   image: moby/buildkit:rootless
   before_script:
     - mkdir -p ~/.docker
-    - cp output/config.json ~/.docker/config.json
+    - cp config.json ~/.docker/config.json
   dependencies:
     - preparation
     - build
@@ -78,7 +79,7 @@ push:
         --local context=. \
         --local dockerfile=. \
         --import-cache type=local,src=cache \
-        --output "type=image,ref=$IMAGE:$TAG"
+        --output "type=image,ref=$IMAGE:$TAG",push=true
 
 deploy:      # This job runs in the deploy stage.
   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
