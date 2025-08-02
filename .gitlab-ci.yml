@@ -38,6 +38,9 @@ build:
     BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
   dependencies:
     - preparation
+  before_script:
+    - mkdir -p ~/.docker
+    - cp config.json ~/.docker/config.json
   script:
     - |
       buildctl-daemonless.sh build \
